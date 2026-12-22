@@ -1,0 +1,5 @@
+node_modules/
+build/*.blend1
+build/levels.json
+build/models.glb
+build/terrain[0-9].glb

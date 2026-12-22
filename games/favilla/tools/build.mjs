@@ -1,0 +1,7 @@
+// Comprime i GLB e impacchetta tutto in un solo index.html apribile con un doppio clic.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { build } from 'esbuild';
+import { NodeIO } from '@gltf-transform/core'; import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'; import { reorder, quantize, weld } from '@gltf-transform/functions'; import { MeshoptEncoder } from 'meshoptimizer';
+await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+for (const n of ['models', 'terrain0', 'terrain1', 'terrain2', 'terrain3']) { if (!existsSync(`build/${n}.glb`)) continue; /* bastano i .min.glb già pronti */ const d = await io.read(`build/${n}.glb`); await d.transform(weld(), quantize({ pattern: /^NORMAL$/, quantizeNormal: 8 }), reorder({ encoder: MeshoptEncoder })); d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); await io.write(`build/${n}.min.glb`, d); }
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'esm', minify: true, write: false, loader: { '.glb': 'binary', '.jpg': 'dataurl' }, target: 'es2022', legalComments: 'none' });
+const js = r.outputFiles[0].text.replaceAll('</script', '<\\/script'); writeFileSync('index.html', readFileSync('src/index.html', 'utf8').replace('/*GIOCO*/', () => js)); console.log('index.html', (js.length / 1e6).toFixed(1) + ' MB');

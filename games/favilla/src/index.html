@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Favilla e la Ninna Nanna Rubata</title>
+<meta name="claude:search" content="Platform 3D a scorrimento in stile fantasy cartoon, in italiano. Si guida Favilla, una scintilla con i capelli di fuoco, tra isole volanti sul dorso di una balena: si corre, salta, scatta e plana raccogliendo le note di una ninna nanna, fino a far addormentare Re Sbadiglio. Mappa, tre livelli, boss, segreti e voti. Tastiera, gamepad o touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff8ea;--night:#2a1550;--plum:#4b2585;--fire:#ff6a2b;--sun:#ffd34d;--sky:#7deaff;--rose:#ff4f86;font:600 17px/1.45 Grandstander,"Baloo 2","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#241248;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.scr{position:fixed;inset:0;display:none;z-index:4}.scr.on{display:flex}
+.big{font-weight:900;font-size:clamp(20px,2.6vw,27px);color:#4a1500;background:linear-gradient(#ffe88a,#ffb52e);border-radius:99px;padding:.62em 1.7em .5em;min-height:52px;box-shadow:0 7px 0 #c2511a,0 16px 30px #1a083f80;transition:transform .12s,box-shadow .12s}
+.big:hover{transform:translateY(-2px) scale(1.03)}.big:active{transform:translateY(6px);box-shadow:0 1px 0 #c2511a}
+.alt{font-weight:800;min-height:46px;padding:.5em 1.2em .4em;border-radius:99px;background:#2a1550cc}.alt:hover{background:#4b2585}
+/* titolo */
+#title{flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(16px,4.5vh,52px) 20px clamp(18px,4vh,40px);text-align:center;background:linear-gradient(#2a155088,#0000 34%,#0000 66%,#2a1550b0)}
+h1{font-weight:900;line-height:.82;letter-spacing:-.03em;filter:drop-shadow(0 9px 0 #7a1f4a) drop-shadow(0 18px 26px #2a1550a0)}
+h1 b{display:block;font-size:clamp(76px,15.5vw,196px);color:#ffb52e;background:linear-gradient(#fff3a8 18%,#ffc53a 45%,#ff6a2b 82%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.09em .06em 0}
+h1 span{display:block;font-size:clamp(23px,4.3vw,54px);line-height:1;letter-spacing:-.01em;color:#fff8ea;margin-top:.02em}
+#title .foot{display:grid;gap:16px;justify-items:center}#title p{font-size:15px;text-shadow:0 2px 6px #2a1550}
+/* storia */
+#story{background:#180a35;align-items:flex-end;justify-content:center}
+#panel{position:absolute;inset:0 0 auto;width:100%;height:86%;object-fit:cover;object-position:50% 62%;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000);transform-origin:50% 30%}#panel.go{animation:kb 16s linear both,fade .8s both}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13) translateY(-1.2%)}}@keyframes fade{from{opacity:0}}
+#story .low{position:relative;width:100%;padding:34px 24px clamp(16px,3vh,34px);background:linear-gradient(#0000,#180a35b0 40%);display:grid;justify-items:center;gap:16px}
+#caption{max-width:40em;min-height:2.8em;text-align:center;font-size:clamp(17px,2.1vw,25px);line-height:1.4;text-wrap:balance}#caption span{animation:word .5s both}@keyframes word{from{opacity:0;filter:blur(5px)}}
+.btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+/* mappa */
+#map{flex-direction:column;justify-content:space-between;pointer-events:none}#map button{pointer-events:auto}
+#map header{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;padding:18px clamp(14px,3vw,36px);text-shadow:0 2px 8px #2a1550;font-size:18px}#map header b{font-weight:900;font-size:clamp(22px,3vw,32px)}#map header .r{margin-left:auto;display:flex;gap:10px}
+#map .dock{display:grid;gap:16px;justify-items:center;padding:0 0 clamp(14px,3vh,30px);background:linear-gradient(#0000,#2a1550a0)}
+#cards{display:flex;gap:12px;max-width:100%;overflow-x:auto;padding:12px 16px;pointer-events:auto;scrollbar-width:none;touch-action:pan-x}
+.card{flex:0 0 auto;width:218px;text-align:left;padding:14px 16px 11px;border-radius:22px;background:#3a1c70e0;transition:transform .2s,background .2s;display:grid;gap:3px}.card small{font-size:14px;color:#d9c4ff}.card b{font-weight:900;font-size:20px;line-height:1.1}
+.card.sel{background:linear-gradient(#ffe88a,#ffb52e);color:#4a1500;transform:translateY(-8px);box-shadow:0 8px 0 #c2511a}.card.sel small{color:#8a3a10}.card:disabled{opacity:.62;cursor:default}
+.row{display:flex;gap:6px;align-items:center;min-height:26px}.row em{font-style:normal;font-size:14px;margin-left:auto}.rk{font-weight:900;font-size:20px}
+.dream{width:20px;height:20px;background:#1c0c3c66;clip-path:polygon(50% 0,64% 33%,100% 36%,72% 60%,82% 97%,50% 77%,18% 97%,28% 60%,0 36%,36% 33%);display:inline-block}.dream.got{background:linear-gradient(#fff,#4fdcff)}.card.sel .dream.got{background:#0a87b8}.dream.big{width:44px;height:44px}
+/* gioco */
+#hud{position:fixed;inset:0;z-index:2;display:none;pointer-events:none;text-shadow:0 2px 0 #2a1550,0 3px 10px #2a155099;font-weight:900}#hud.on{display:block}
+#hud .tl{position:absolute;left:clamp(12px,2.4vw,30px);top:clamp(10px,2.2vh,24px);display:grid;gap:7px}
+#hp{display:flex;gap:5px}#hp i{width:32px;height:38px;background:linear-gradient(#ffe45a,#ff5a1f);clip-path:path("M16 0C18 9 30 14 30 25C30 33 24 38 16 38C8 38 2 33 2 25C2 18 7 17 8 10C11 12 12 14 13 16C16 12 16 6 16 0Z");transition:transform .3s,filter .3s}#hp i.off{background:#1c0c3c90;transform:scale(.78)}
+#counts{display:flex;gap:18px;align-items:center;font-size:25px}#counts[hidden]{display:none}#notes{display:flex;gap:7px;align-items:center}#notes svg{width:23px;height:27px}#ds{display:flex;gap:4px}#ds .dream{width:24px;height:24px}
+#hud .tr{position:absolute;right:clamp(12px,2.4vw,30px);top:clamp(10px,2.2vh,24px);display:flex;gap:14px;align-items:center;font-size:23px;font-variant-numeric:tabular-nums}
+#bp{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:#2a1550b0;display:grid;place-items:center}#bp::before{content:"";width:16px;height:18px;border:solid #fff8ea;border-width:0 5px}
+.bump{animation:bump .22s}@keyframes bump{40%{transform:scale(1.22)}}
+#chain{position:absolute;right:clamp(14px,4vw,60px);top:24%;text-align:center;opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s;color:hsl(var(--h,48) 100% 66%)}#chain.on{opacity:1;transform:none}#chain b{display:block;font-size:clamp(40px,6vw,74px);line-height:.95}#chain span{font-size:19px;color:#fff8ea}#chain::after{content:"";display:block;height:7px;margin:3px auto 0;width:110px;border-radius:9px;background:linear-gradient(currentColor 0 0) 0/calc(var(--p,1)*100%) 100% no-repeat,#2a155090}
+#card{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0}#card.on{animation:card 2.7s both}#card small{font-size:clamp(17px,2.4vw,26px);color:var(--sun)}#card b{font-size:clamp(42px,8vw,104px);line-height:.95;letter-spacing:-.02em}
+@keyframes card{0%{opacity:0;transform:translateY(26px) scale(.94)}16%,72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-18px)}}
+#hint{position:absolute;left:50%;bottom:clamp(22px,7vh,70px);transform:translate(-50%,24px);opacity:0;transition:.35s;background:#fff8ea;color:#3a1c70;text-shadow:none;padding:.62em 1.3em .5em;border-radius:24px;font-size:clamp(16px,1.9vw,22px);font-weight:800;max-width:min(92vw,34em);text-align:center;box-shadow:0 6px 0 #2a155070;text-wrap:balance;width:max-content}#hint.on{opacity:1;transform:translate(-50%,0)}[data-dev=touch] #hint{bottom:auto;top:92px}
+#bossbar{position:absolute;top:clamp(10px,2.2vh,24px);left:50%;transform:translateX(-50%);text-align:center;font-size:21px;white-space:nowrap}#bossbar[hidden]{display:none}#bossbar div{display:flex;gap:9px;justify-content:center;margin-top:4px}#bossbar i{width:52px;height:12px;border-radius:9px;background:#1c0c3c90}#bossbar i.got{background:linear-gradient(#fff0a0,#ffb52e)}
+#touch{position:fixed;inset:0;z-index:3;display:none;pointer-events:none}[data-dev=touch] #touch.on{display:block}#touch>*{position:absolute;pointer-events:auto;touch-action:none}
+#stick{left:0;bottom:0;width:min(46vw,300px);height:min(56vh,260px)}#stick::before{content:"";position:absolute;left:50%;bottom:34px;width:158px;height:78px;margin-left:-79px;border-radius:99px;background:#2a155066}#knob{position:absolute;left:50%;bottom:40px;width:66px;height:66px;margin-left:-33px;border-radius:50%;background:#fff8eac8}
+.tb{border-radius:50%;background:#2a155080;display:grid;place-items:center}.tb svg{width:46%;height:46%}.tb.on{background:#ffb52ec0}#bj{right:20px;bottom:30px;width:100px;height:100px}#bd{right:128px;bottom:22px;width:80px;height:80px}
+/* pausa e risultati */
+#pause,#res,#end{align-items:center;justify-content:center;padding:18px;background:#2a1550a6}#res,#end{background:none;justify-content:flex-end;padding-right:clamp(16px,6vw,110px)}
+.panel{background:#3a1c70f2;border-radius:34px;padding:clamp(20px,3.6vh,36px) clamp(20px,3vw,40px);width:min(100%,440px);display:grid;gap:15px;text-align:center;justify-items:center;box-shadow:0 12px 0 #1c0c3c90;max-height:100%;overflow:auto}.panel h2{font-weight:900;font-size:clamp(29px,3.6vw,40px);line-height:1.02;color:var(--sun)}.panel p,.panel h2{text-wrap:balance}
+#rank{font-weight:900;font-size:122px;line-height:.86;color:#d9c4ff}#rank.rk-S{color:var(--sun)}#rank.rk-A{color:var(--sky)}#rank.rk-B{color:#ff9ac4}#rank.pop{animation:pop .7s .35s cubic-bezier(.2,1.8,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(3) rotate(-14deg)}}
+#rstat{display:grid;grid-template-columns:1fr 1fr;gap:9px 26px;width:100%}#rstat div{display:flex;justify-content:space-between;gap:10px}#rstat span{color:#d9c4ff}#rstat b{font-weight:900}
+.keys{font-size:15px;color:#e6d8ff}
+#wipe{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 var(--r),#ffb52e calc(var(--r) + .5%),#ff6a2b calc(var(--r) + 3%),#3a1c70 calc(var(--r) + 6%));transition:--r .42s ease-in-out;--r:110%}#wipe.on{--r:-7%}@property --r{syntax:"<percentage>";inherits:false;initial-value:110%}
+#load{background:#3a1c70;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:22px;z-index:8}
+@media(max-width:720px){#res,#end{justify-content:center;background:#2a155080;padding:14px}.card{width:178px}#rank{font-size:92px}#map header .r{margin-left:0}}
+@media(max-height:520px){#rank{font-size:48px}#res .dream.big{width:26px;height:26px}#res .big{min-height:44px;font-size:18px}.panel{gap:8px;padding:14px 26px;width:min(100%,560px)}#title .foot{gap:8px}h1 b{font-size:min(15.5vw,84px)}h1 span{font-size:24px}#title p{display:none}.card{padding:8px 14px}#map .dock{gap:6px}#caption{min-height:2.9em}#story .low{gap:8px;padding-top:26px}}
+@media(prefers-reduced-motion:reduce){#panel.go,#card.on,#caption span,.bump{animation-duration:.01s}#card.on{animation:card 2.7s steps(1) both}}
+</style></head><body>
+<canvas id="c" aria-label="Favilla, gioco di piattaforme"></canvas>
+<div id="hud"><div class="tl"><div id="hp" aria-label="Fiamme vitali"><i></i><i></i><i></i></div><div id="counts"><span id="notes"><svg viewBox="0 0 23 27" fill="#ffd34d"><path d="M9 1.5v16A5.6 5.6 0 1 0 12.6 23V8.6c4 .6 6 2.7 5.6 7.4C24 9.500 19.500 5.500 12.600 1.500z"/></svg><b id="nn">0</b></span><span id="ds"></span></div></div>
+<div id="bossbar" hidden><span id="bs">Re Sbadiglio</span><div><i></i><i></i><i></i></div></div>
+<div class="tr"><span id="time">0:00</span><button id="bp" aria-label="Pausa"></button></div>
+<div id="chain"><b></b><span></span></div><div id="card"></div><div id="hint" role="status"></div></div>
+<div id="touch"><div id="stick"><div id="knob"></div></div><button id="bd" class="tb" aria-label="Scatto"><svg viewBox="0 0 32 38" fill="#ffb52e"><path d="M16 0C18 9 30 14 30 25C30 33 24 38 16 38C8 38 2 33 2 25C2 18 7 17 8 10C11 12 12 14 13 16C16 12 16 6 16 0Z"/></svg></button><button id="bj" class="tb" aria-label="Salto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff8ea" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V7M5.500 12.500 12 6l6.500 6.500M5 2.500h14"/></svg></button></div>
+<section id="title" class="scr"><h1><b>Favilla</b><span>e la Ninna Nanna Rubata</span></h1><div class="foot"><button id="start" class="big">Gioca</button><p>Frecce e spazio, gamepad o touch. Meglio con l’audio.</p></div></section>
+<section id="story" class="scr"><img id="panel" alt=""><div class="low"><p id="caption"></p><div class="btns"><span id="dots"></span><button id="next" class="big">Avanti</button><button id="skip" class="alt">Salta</button></div></div></section>
+<section id="map" class="scr"><header><b>Altrove</b><span id="verses"></span><span id="dreams"></span><span class="r"><button class="alt mute" aria-pressed="false">Audio acceso</button><button class="alt" id="back">Titolo</button></span></header><div class="dock"><div id="cards"></div><button id="go" class="big">Entra</button></div></section>
+<section id="pause" class="scr"><div class="panel"><h2>Un respiro</h2><p class="keys">Muoviti: frecce o A D. Salta: spazio. Scatta: X o maiusc. Pausa: Esc. Audio: M.</p><button id="resume" class="big">Riprendi</button><div class="btns"><button id="again" class="alt">Ricomincia</button><button id="tomap" class="alt">Mappa</button><button class="alt mute" aria-pressed="false">Audio acceso</button></div></div></section>
+<section id="res" class="scr"><div class="panel"><h2 id="rname"></h2><div id="rank"></div><div id="rd"></div><div id="rstat"></div><p id="rnew"></p><div class="btns"><button id="rgo" class="big">Avanti</button><button id="rre" class="alt">Rigioca</button></div></div></section>
+<section id="end" class="scr"><div class="panel"><h2>Buonanotte, Altrove</h2><p>Hai restituito la ninna nanna a Nonna Balena. Grazie per aver giocato.</p><p id="fin"></p><button id="endmap" class="big">Torna alla mappa</button></div></section>
+<section id="load" class="scr on"><p id="loadmsg">Accendo le lanterne…</p></section>
+<div id="wipe"></div>
+<script type="module">/*GIOCO*/</script>
+</body></html>

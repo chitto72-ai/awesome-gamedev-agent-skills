@@ -1,0 +1,23 @@
+// Prova il gioco vero in Chromium e scatta fotogrammi. uso: node tools/shots.cjs cartella scena...
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const [dir, ...want] = process.argv.slice(2); fs.mkdirSync(dir, { recursive: true });
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const mob = want.includes('mobile'), p = await b.newPage({ viewport: mob ? { width: 844, height: 390 } : { width: 1280, height: 720 }, hasTouch: mob, isMobile: mob });
+  p.on('pageerror', e => console.log('ERRORE', e.message)); p.on('console', m => /error|warn/i.test(m.type()) && !/ERR_|Failed to load|GPU stall|GL Driver/.test(m.text()) && console.log(m.type(), m.text().slice(0, 600)));
+  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?test'); await p.waitForFunction(() => globalThis.favilla, null, { timeout: 60000 }); await p.evaluate(() => { favilla.view.auto = false; });
+  const shot = async n => { await p.screenshot({ path: `${dir}/${n}.png` }); console.log(n, await p.evaluate(() => JSON.stringify({ st: favilla.state, tri: favilla.view.info?.triangles }))); };
+  const run = (n, dt = 1 / 30) => p.evaluate(([n, dt]) => { for (let i = 0; i < n; i++) favilla.tick(dt); }, [n, dt]);
+  for (const s of want) {
+    if (s === 'title') { await run(12, .1); await shot('title'); }
+    if (s === 'map') { await p.evaluate(() => { favilla.save.done = 3; favilla.save.lv = { prati: { time: 61.2, rank: 'S', dreams: [true, true, true] }, bosco: { time: 88, rank: 'A', dreams: [true, false, false] } }; favilla.toMap(1); }); await p.waitForTimeout(900); await run(30, .1); await shot('map'); }
+    // rt:indice:tick  rigioca il percorso trovato dal bot fino a quel passo, con zoom facoltativo
+    if (s.startsWith('rt')) { const [, i, t, z] = s.split(':').map(Number), route = JSON.parse(fs.readFileSync(`/tmp/favilla/route${i}.json`)); await p.evaluate(i => { favilla.save.done = Math.max(1, i); if (favilla.state !== 'play') favilla.enter(i); else favilla.enter(i); }, i); await p.waitForTimeout(800);
+      const ok = await p.evaluate(([route, t, z]) => { const seq = []; for (const [x, j, d, n] of route) for (let k = 0; k < n; k++) seq.push({ x, jump: !!j, dash: !!d }); const w = favilla.W; favilla.step(w, { x: 0 }); let i = 0; for (; i < t - 70 && i < seq.length; i++) { favilla.step(w, seq[i]); w.ev = []; } favilla.view.camP.set(w.p.x + 2, w.p.y + 3, 17); favilla.view.cy = w.p.y; if (z) favilla.view.zoomTest = z; favilla.bot(() => seq[i++] || { x: 0 }); return [w.p.x, w.p.hp, w.done]; }, [route, t, z]);
+      await run(35); console.log(JSON.stringify(ok)); await shot(s.replaceAll(':', '_')); }
+    // lv:indice:x:y  mette Favilla in un punto del livello
+    if (s.startsWith('lv')) { const [, i, x, y] = s.split(':').map(Number); await p.evaluate(i => { favilla.save.done = 3; favilla.enter(i); }, i); await p.waitForTimeout(800);
+      await p.evaluate(([x, y]) => { const w = favilla.W; if (!isNaN(x)) { w.p.x = x; w.p.y = y; favilla.view.camP.set(x + 2, y + 3, 18); favilla.view.cy = y; } w.p.hp = 99; favilla.bot(() => ({ x: 1, jump: false, dash: false })); }, [x, y]); await run(9); await shot(s.replaceAll(':', '_')); }
+  }
+  await b.close();
+})();
