@@ -1,9 +1,9 @@
 // Bot del boss: a ogni decisione simula nove futuri e sceglie il migliore. Con "errore" sbaglia apposta, per tarare la difficoltà.
 import { writeFileSync, mkdirSync } from 'node:fs'; import { makeWorld, step } from '../src/sim.js'; import { LEVELS, POWERS } from '../src/levels.js';
-const clone = w => ({ ...w, ev: [], spawn: w.spawn, p: { ...w.p, ride: null }, boss: { ...w.boss, hand: { ...w.boss.hand }, waves: w.boss.waves.map(o => ({ ...o })), bubbles: w.boss.bubbles.map(o => ({ ...o })), pillows: w.boss.pillows.map(o => ({ ...o })), notes: w.boss.notes.map(o => ({ ...o })) } });
+const clone = w => ({ ...w, ev: [], spawn: w.spawn, p: { ...w.p, ride: null }, boss: { ...w.boss, hand: { ...w.boss.hand }, waves: w.boss.waves.map(o => ({ ...o })), bubbles: w.boss.bubbles.map(o => ({ ...o })), pillows: w.boss.pillows.map(o => ({ ...o })), notes: w.boss.notes.map(o => ({ ...o })), gears: w.boss.gears.map(o => ({ ...o })), rings: w.boss.rings.map(o => ({ ...o })), cols: w.boss.cols.map(o => ({ ...o })), lances: w.boss.lances.map(o => ({ ...o })), beam: w.boss.beam && { ...w.boss.beam } } });
 const acts = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [1, 1, 0], [-1, 1, 0], [0, 1, 0], [1, 0, 1], [-1, 0, 1], [1, 1, 1], [-1, 1, 1]];
-export function fight(err, seed0 = 3) {
-  let seed = seed0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, w = makeWorld(LEVELS[3], POWERS(3)), route = []; let hits = 0;
+export function fight(li, err, seed0 = 3) {
+  let seed = seed0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, w = makeWorld(LEVELS[li], POWERS(li)), route = []; let hits = 0;
   step(w, { x: 0 });
   while (!w.done && w.time < 400) {
     let best = -1e9, pick = acts[0];
@@ -17,4 +17,4 @@ export function fight(err, seed0 = 3) {
   }
   return { w, route, hits };
 }
-if (process.argv[1].endsWith('boss.mjs')) { const err = +(process.argv[2] || 0), { w, route, hits } = fight(err); console.log(`boss, errore ${err}: ${w.done ? 'ADDORMENTATO' : 'fase ' + w.boss.phase} in ${w.time.toFixed(0)}s, colpi subiti ${hits}, cadute ${w.deaths}`); if (!err && w.done) { mkdirSync('/tmp/favilla', { recursive: true }); writeFileSync('/tmp/favilla/route3.json', JSON.stringify(route)); } process.exitCode = w.done ? 0 : 1; }
+if (process.argv[1].endsWith('boss.mjs')) { const li = +(process.argv[2] || 3), err = +(process.argv[3] || 0), { w, route, hits } = fight(li, err); console.log(`boss ${li}, errore ${err}: ${w.done ? 'ADDORMENTATO' : 'fase ' + w.boss.phase} in ${w.time.toFixed(0)}s, colpi subiti ${hits}, cadute ${w.deaths}`); if (!err && w.done) { mkdirSync('/tmp/favilla', { recursive: true }); writeFileSync(`/tmp/favilla/route${li}.json`, JSON.stringify(route)); } process.exitCode = w.done ? 0 : 1; }

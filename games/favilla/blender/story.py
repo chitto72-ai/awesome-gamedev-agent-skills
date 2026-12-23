@@ -76,6 +76,58 @@ if n == 3:
     for i in range(60): m = put('ember', (R.gauss(-.3, 2.6), R.gauss(-.5, 2), abs(R.gauss(1.5, 1.7)) + .3), R.uniform(.03, .09))
     clouds(20, (-40, 40), (14, 50), (-9, -2), 2, 4); stars(110, (-45, 45), (55, 62), (2, 40), .45)
     light('POINT', (-.35, .4, 2.75), '#ff9a3a', 620, .25); light('POINT', (.1, -1.6, 1.75), '#ffb04a', 70, .15); light('AREA', (9, 10, 11), '#6a9aff', 1500, 5, (0, 0, 1)); light('AREA', (-3.5, -7, 3.2), '#ffc89a', 210, 2.5, (.1, -1.5, .9)); cam((1.9, -8.8, 1.35), (-.15, 0, 1.5), 40, (.1, -1.5, 1))
+def spot(name, loc, s=1, rot=(0, 0, 0)): return put(name, loc, s, rot)
+def veglia(c, lid=.5, y0=8.59):  # palpebre di Mezzanotte: 0 aperte, 1 chiuse
+    for k in ('notte_lidL', 'notte_lidR'): c[k].scale.z = lid; c[k].location.z += (1 - lid) * .56
+if n == 5:   # il Re dorme e i sogni escono
+    sky([(0, '#ffb0a0'), (1, '#2a2090'), (.32, '#f08ac0'), (.52, '#a86ae0'), (.76, '#4a3ac0')], .85)
+    b = put('re', (0, 7, -2.4), 1.05, (.0, .1, 0)); b['re_lidL'].rotation_euler.x = b['re_lidR'].rotation_euler.x = 1.62; b['re_mouth'].scale = (.8, 1, .9); b['re_handL'].location = (-6.4, -3.4, .8); b['re_handR'].location = (6.4, -3.4, .8); b['re_crown'].rotation_euler = (.05, .3, 0)
+    ks = [('lecca_a', .9), ('medusa', 1.5), ('quadrante', 1.1), ('gelato', .9), ('palla', 1.4), ('pendola', .8), ('pasticcino', 1.1), ('corallo_a', 1.1), ('clessidra', 1.0), ('conchiglia', 1.3), ('bastoncino', .9), ('saltino', 1.4), ('palma', .8), ('gear', .9), ('stellamare', 2.2), ('moonlamp', 1.2), ('lecca_b', .9), ('medusa', 1.2)]
+    for i, (k, s) in enumerate(ks): t = i / (len(ks) - 1); a = .9 + t * 8.2; q = 1.2 + 11.5 * t; put(k, (q * math.cos(a) * 1.05 + 1.0, 1 + 5.5 * math.sin(a) * t, 1.0 + 11.5 * t ** .8), s * (.75 + .5 * t), (R.uniform(-.4, .4), R.uniform(-.5, .5), R.uniform(-.3, .3)))
+    for i in range(70): t = R.random(); a = .9 + t * 8.2 + R.gauss(0, .2); q = 1.2 + 11.5 * t; put('star', (q * math.cos(a) * 1.05 + 1 + R.gauss(0, .5), 1 + 5.5 * math.sin(a) * t, 1 + 11.5 * t ** .8 + R.gauss(0, .5)), R.uniform(.08, .28), (0, R.random() * 6, 0))
+    clouds(34, (-28, 28), (0, 36), (-8.6, -5), 1.7, 3.6); clouds(8, (-34, 34), (22, 44), (6, 22), 1.4, 3)
+    light('AREA', (-14, -14, 16), '#ffd8e8', 3400, 9, (0, 3, 4)); light('AREA', (16, 8, 16), '#8ac8ff', 3000, 7, (0, 4, 6)); light('POINT', (0, -5, 2.2), '#ffd08a', 700, 1.4); cam((-3, -25, 3.2), (.2, 2, 5.0), 34)
+if n == 6:   # Favilla salta nel sogno
+    sky([(0, '#fff0c0'), (1, '#4a5ae0'), (.32, '#ffb8d8'), (.52, '#ff9ad0'), (.76, '#8a8af0')], .72)
+    m = Model('dolce'); m.lathe([(.01, .5), (3.2, .4), (5.2, .1), (5.9, -.5), (5.6, -1.2), (.01, -1.4)], (0, 0, 0), '#ff9ac4', col2='#fff2f8', seg=64, bump=.3, bf=.7); m.lathe([(5.3, -1.0), (4.6, -2.4), (2.4, -4.6), (.1, -6)], (0, 0, 0), '#5a2614', col2='#d08a50', seg=48, bump=.6, bf=.8); o = m.build(ao=.3, dist=2); stage.objects.link(o); o.location = (5.6, 9, -1.6)
+    for k, x, y, s in (('lecca_a', 2.6, 8.4, 1.1), ('gelato', 5.0, 10.5, 1.4), ('pasticcino', 7.2, 7.6, 1.3), ('bastoncino', 8.8, 9.4, 1.2), ('lecca_b', 6.4, 11.5, 1.6), ('cioccolato', 4.4, 6.4, 1.1), ('gelatina_a', 5.6, 5.6, 1.6), ('gelatina_b', 3.4, 6.0, 1.5), ('saltino', 6.2, 5.9, .9)): put(k, (x, y, -1.3), s, (0, 0, R.uniform(-.3, .3)))
+    for k, l, s in (('isle_a', (-15, 26, -2), 1.3), ('palma', (-15.8, 24.5, -1.6), 1.7), ('palma', (-13.6, 25.5, -1.6), 1.4), ('isle_b', (17, 34, 6), 1.4), ('pendola', (16, 32, 6.5), 1.7), ('quadrante', (18.6, 32, 9.6), 2.1), ('gear', (14, 34, 11), 1.6), ('medusa', (-9, 12, 5), 1.7), ('medusa', (-12, 17, 2.4), 1.5)): put(k, l, s, (0, 0, R.uniform(-.3, .3)))
+    h = put('hero', (-2.7, -1.2, 1.5), 1.55, (-.35, .3, .75)); h['hero_handL'].location = Vector((-.42, -.1, .82)); h['hero_handR'].location = Vector((.5, -.2, .78)); h['hero_footL'].location = Vector((-.14, .12, .02)); h['hero_footR'].location = Vector((.14, -.2, .16)); h['hero_flame'].rotation_euler.x += .35
+    for i in range(40): t = R.random(); put('star', (-2.9 - 5 * t + R.gauss(0, .3), -1 - 1.5 * t, 1.6 - 1.7 * t * t + R.gauss(0, .35)), R.uniform(.05, .2), (0, R.random() * 6, 0))
+    clouds(26, (-26, 26), (2, 40), (-9, -5), 1.7, 3.6); clouds(9, (-30, 30), (24, 46), (4, 18), 1.4, 3); put('cloud_a', (-6.4, -1, -1.9), 1.1)
+    light('SUN', (-20, -24, 22), '#ffe4c8', 2.3); light('AREA', (12, -8, 8), '#ff9ad8', 1100, 6, (0, 2, 1)); light('POINT', (-2.4, -2.6, 3.6), '#ffc060', 130, .3); cam((-3.4, -11.5, 1.9), (.6, 2, 1.5), 32)
+if n == 7:   # Mezzanotte si alza dietro il Re
+    sky([(0, '#5a3aa8'), (1, '#030214'), (.32, '#3a2a90'), (.52, '#1c1458'), (.76, '#0a0630')], .7)
+    q = put('notte', (0, 15, -3.2), 1.75, (0, 0, 0)); veglia(q, .55); q['notte_handL'].location = (-5.6, -5, 1.0); q['notte_handR'].location = (5.6, -5, 1.0); q['notte_head'].rotation_euler = (.16, 0, 0)
+    b = put('re', (0, 3.6, -3.4), .62, (0, .08, 0)); b['re_lidL'].rotation_euler.x = b['re_lidR'].rotation_euler.x = 1.62; b['re_mouth'].scale = (.6, 1, .5); b['re_crown'].rotation_euler = (.05, .3, 0); b['re_handL'].location = (-5.6, -3.6, .6); b['re_handR'].location = (5.6, -3.6, .6)
+    h = put('hero', (5.0, -4.6, -.75), 1.25, (0, 0, 2.6)); h['hero_head'].rotation_euler = (-.3, 0, 0)
+    put('cloud_a', (5.2, -4.4, -1.75), .8); clouds(34, (-28, 28), (-2, 34), (-7.6, -4.8), 1.6, 3.2); stars(150, (-60, 60), (55, 65), (-6, 44), .5)
+    light('POINT', (0, 6, 2.5), '#7a5aff', 1500, 2); light('AREA', (-15, -10, 18), '#a8b0ff', 3400, 8, (0, 12, 8)); light('AREA', (14, 26, 18), '#c07aff', 4200, 6, (0, 14, 9)); light('POINT', (4.6, -5.8, 1.2), '#ffa050', 110, .3); cam((1.8, -21, 1.0), (0, 6, 5.6), 34)
+if n == 8:   # spegne la Luna
+    sky([(0, '#3a2a80'), (1, '#02020e'), (.34, '#241a68'), (.55, '#0e0a38'), (.8, '#050318')], .6)
+    q = put('notte', (-3.4, 3, -5.0), 1.0, (0, 0, .62)); veglia(q, .62); q['notte_handL'].location = (-3.6, -2.6, 2.6); q['notte_handR'].location = (4.6, -2.4, 6.2); q['notte_handR'].rotation_euler = (3.0, .3, 0); q['notte_head'].rotation_euler = (.05, .1, .12)
+    put('luna_nera', (8.6, 13, -3.2), .62, (0, -.9, 0)); l = put('lantern', (4.6, 1.4, 3.6), .001)
+    for i in range(46): a = R.random() * TAU; put('ember', (4.4 + R.gauss(0, 1.5), 3 + R.gauss(0, 1), 4.4 + R.gauss(0, 1.5)), R.uniform(.05, .16))
+    clouds(26, (-26, 26), (0, 34), (-10, -6), 1.6, 3.4); stars(170, (-55, 55), (50, 60), (-10, 40), .42)
+    light('POINT', (4.2, 0, 4.6), '#ffd890', 620, .8); light('AREA', (-14, -9, 12), '#8a90ff', 1900, 7, (-3, 3, 3)); light('AREA', (6, 16, 12), '#b080ff', 2600, 5, (-3, 3, 3)); cam((.6, -17.5, 2.2), (.6, 3, 2.3), 36)
+if n == 9:   # faccia a faccia
+    sky([(0, '#8a5ac0'), (1, '#050418'), (.34, '#4a3aa8'), (.55, '#241c70'), (.8, '#0c0a34')], .7)
+    q = put('notte', (3.3, 3.4, -8.1), 1.0, (0, 0, -.62)); veglia(q, .6); q['notte_head'].rotation_euler = (.2, -.06, 0); q['notte_handL'].location = q['notte_handR'].location = (6, 9, -9)
+    h = put('hero', (-2.45, -1.7, -.92), 1.25, (0, 0, .95)); h['hero_head'].rotation_euler = (-.16, 0, 0); h['hero_handR'].location = Vector((.3, -.32, .5)); h['hero_handL'].location = Vector((-.2, -.34, .5)); put('cloud_b', (-3.0, -1.2, -1.75), .62)
+    for i in range(54): put('star', (R.uniform(-8, 8), R.uniform(-1, 9), R.uniform(-3, 5)), R.uniform(.03, .13), (0, R.random() * 6, 0))
+    clouds(20, (-22, 24), (8, 32), (-8, -4), 1.6, 3.2); stars(130, (-50, 50), (50, 60), (-6, 40), .42)
+    light('POINT', (-1.9, -2.6, 1.0), '#ffa850', 260, .5); light('AREA', (-8, -9, 6), '#ffcf9a', 700, 4, (2, 2, 1)); light('AREA', (12, 10, 9), '#9a8aff', 2200, 5, (3, 3, 1)); cam((-1.0, -11.5, .7), (.35, 0, .62), 38)
+if n == 10:  # tutti insieme sotto la Luna accesa
+    sky([(0, '#ffb08a'), (1, '#12185c'), (.3, '#e07ab8'), (.5, '#7a5ad0'), (.74, '#2c2a90')], .85)
+    p = put('balena', (-1.5, 24, -5.5), .78, (0, -.08, .3)); root = p['balena']
+    for k, l, s in island_deco(): q = put(k, l, s, (0, 0, R.random() * .8)); q[k].parent = root
+    m = put('luna_nera', (8.6, 14, 1.5), .5, (0, -.5, .0)); lm = m['luna_nera']; mt = bpy.data.materials.new('luna'); mt.use_nodes = True; bs = mt.node_tree.nodes['Principled BSDF']; bs.inputs['Base Color'].default_value = (1, .86, .5, 1); bs.inputs['Emission Color'].default_value = (1, .78, .4, 1); bs.inputs['Emission Strength'].default_value = 1.15; lm.data = lm.data.copy(); lm.data.materials.clear(); lm.data.materials.append(mt)
+    q = put('notte', (9.0, 11.2, 4.9), .42, (0, 0, -.25)); veglia(q, .75); q['notte_handL'].location = (-2.6, -2.8, 2.6); q['notte_handR'].location = (2.6, -2.8, 2.6)
+    h = put('hero', (6.3, 9.0, 4.45), 1.15, (0, 0, .25)); h['hero_eyes'].scale.z = .12
+    b = put('re', (-9.6, 4, -5.4), .62, (0, .14, .3)); b['re_lidL'].rotation_euler.x = b['re_lidR'].rotation_euler.x = 1.62; b['re_mouth'].scale = (.7, 1, .7); b['re_crown'].rotation_euler = (.05, .34, 0); b['re_handL'].location = (-5.8, -3.6, .6); b['re_handR'].location = (5.8, -3.6, .6)
+    for i in range(26): t = i / 25; put('note', (-9 + 17 * t, 9 - 3 * math.sin(t * 5), -1.5 + 4.6 * t + 1.7 * math.sin(t * 9)), 1.3, (0, R.uniform(-.3, .3), .2))
+    clouds(36, (-34, 34), (-2, 50), (-11, -6.5), 1.8, 4); stars(130, (-60, 60), (58, 66), (4, 44), .5)
+    light('SUN', (-24, -26, 18), '#ffd8c0', 2.7); light('POINT', (8.0, 7.5, 6.8), '#ffd890', 420, 1.0); light('AREA', (18, 20, 18), '#ff9ad8', 3200, 8, (0, 10, 0)); cam((-.5, -18, 2.0), (.2, 8, 1.4), 32)
 bpy.ops.preferences.addon_enable(module='cycles'); S.render.engine = 'CYCLES'; S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 5
 S.render.resolution_x, S.render.resolution_y = 1920, 1080; S.view_settings.view_transform = 'Standard'; S.view_settings.look = 'None'; S.render.threads_mode = 'FIXED'; S.render.threads = 4
 S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 84; S.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)

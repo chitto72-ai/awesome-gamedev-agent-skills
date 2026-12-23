@@ -4,7 +4,14 @@ Platform fantasy cartoon per browser, in italiano. Apri `index.html` con un dopp
 
 Altrove vive sul dorso di Nonna Balena, che vola finché canta. Re Sbadiglio, insonne da mille anni,
 le ha rubato la ninna nanna. Favilla, una scintilla uscita da un lampione, la rimette insieme una nota
-alla volta. Il Re non va sconfitto: va addormentato.
+alla volta. Il Re non va sconfitto: va addormentato. Ma appena chiude gli occhi escono mille anni di sogni
+arretrati, e dietro i sogni aspetta Mezzanotte, il silenzio tra una nota e l'altra.
+
+| Atto | Tappe | Cosa c'è di nuovo |
+|---|---|---|
+| I. Altrove | Prati, Bosco, Castello, **Re Sbadiglio** | Scatto, planata, correnti |
+| II. Il Sogno del Re | Merenda, Mare, Torre delle Ore, **La Gran Sveglia** | Salto a parete, soffioni, nuoto, Tic e Tac, scalata |
+| III. Mezzanotte | Brina, Fucina, Corsa, Luna, **Mezzanotte** | Doppio scatto, ghiaccio, getti di fuoco, fuga, gravità lunare |
 
 ## Comandi
 
@@ -15,8 +22,10 @@ alla volta. Il Re non va sconfitto: va addormentato.
 | Scatto di Fiamma | X o Maiusc | X | Pulsante fiamma |
 | Pausa, audio | Esc, M | Start | Pulsante pausa |
 
-Lo scatto si impara dopo il primo livello, la planata dopo il secondo. Ogni livello nasconde tre sogni:
-trovali tutti e nove e la fiamma di Favilla cambia colore.
+I poteri arrivano con la storia: scatto, planata, salto a parete (premi contro un muro, poi salta), doppio scatto.
+I dieci livelli nascondono 30 sogni, tre ciascuno: a 5, 9, 16, 23 e 30 si sblocca una nuova fiamma, da scegliere sulla mappa.
+Chi rigioca un livello corre contro il fantasma del proprio tempo migliore. Nella pausa si può spegnere,
+oppure attivare la modalità serena, senza danni. Progressi e fantasmi restano salvati nel browser.
 
 ## Com'è fatto
 
@@ -39,13 +48,15 @@ npm run build
 BLENDER_PY=/percorso/python npm run art
 ```
 
-Dopo aver cambiato un livello, controlla che si possa ancora finire. Il primo numero è il livello, da 0 a 2.
+Dopo aver cambiato un livello, controlla che si possa ancora finire. Il numero è quello del livello, contando da 0.
+I boss sono 3, 7 e 12 e hanno il loro bot.
 
 ```bash
 node tools/solve.mjs 0
 ```
 
-`node tools/boss.mjs 0.25` fa lo stesso con il Re, sbagliando una mossa su quattro.
+`node tools/boss.mjs 7 0.25` affronta la Sveglia sbagliando una mossa su quattro.
+`node tools/solve.mjs 5 25 194 9` esplora per 25 secondi i dintorni di un punto, per vedere se note e sogni si raggiungono.
 `tools/flow.cjs` gioca una partita intera in Chromium con Playwright, usando i percorsi salvati dai bot.
 
 Il carattere Grandstander arriva da Google Fonts. Senza rete il gioco usa un carattere di sistema.

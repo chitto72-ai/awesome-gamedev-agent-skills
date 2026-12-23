@@ -2,6 +2,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import models2 as due
 
 SKIN, SKIN2, FIRE1, FIRE2, TEAL, GOLD = '#ffd9a8', '#ffe9c8', '#ff5a1a', '#ffd84a', '#0fa3a3', '#ffc83d'
 DARK, WHITE = '#2a1638', '#ffffff'
@@ -292,7 +293,7 @@ def whale():
     i.build(dist=2.5)
 
 def main():
-    a = sys.argv[1:]; reset(); hero(); enemies(); props(); boss(); whale()
+    a = sys.argv[1:]; reset(); hero(); enemies(); props(); boss(); whale(); due.enemies(empty, eye, cone_bm); due.machines(empty, eye, cone_bm); due.props(puffs, cone_bm); due.sveglia(empty); due.mezzanotte(empty, cone_bm); due.maps(puffs)
     tot = sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'); print('modelli', len(bpy.data.objects), 'oggetti', tot, 'vertici')
     export(a[0])
     if len(a) > 1: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a[1]), compress=True)
