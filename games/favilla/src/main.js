@@ -1,6 +1,7 @@
 import { View } from './view.js';
 import { makeWorld, step, DT } from './sim.js';
 import { LEVELS, POWERS, ACTS, actOf } from './levels.js';
+import { t, setLang, getLang, miss } from './lingua.js';
 import { initAudio, play, sfx, toggleMute, duck } from './audio.js';
 import models from '../build/models.min.glb';
 import t0 from '../build/terrain0.min.glb';
@@ -32,7 +33,7 @@ const FX = document.documentElement, touch = matchMedia('(pointer: coarse)').mat
 const setDev = d => { if (d !== dev) { dev = d; FX.dataset.dev = d; } };
 
 // ---------------------------------------------------------------- salvataggio
-const KEY = 'favilla-1'; let save = { done: 0, lv: {}, intro: false, end: false, a1: false, a2: false, calm: false, ghost: true, flame: null };
+const KEY = 'favilla-1'; let save = { done: 0, lv: {}, intro: false, end: false, a1: false, a2: false, calm: false, ghost: true, flame: null, lang: null };
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* niente memoria: si gioca lo stesso */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* idem */ } };
 const dreams = () => LEVELS.reduce((n, L) => n + (save.lv[L.id]?.dreams || []).filter(Boolean).length, 0);
@@ -91,7 +92,7 @@ const TXT = {
   sveglia: { all: 'Schiva ingranaggi, anelli e lancette. Poi suona le campane: scatto o salto in testa' },
   mezzanotte: { all: 'Le ombre si annunciano prima di colpire. Accendi tutti i lumi insieme!' },
 };
-const say = k => { const o = TXT[k]; if (!o) return; const h = $('#hint'); h.textContent = o[dev] || o.all; h.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => h.classList.remove('on'), 5200); };
+const say = k => { const o = TXT[k]; if (!o) return; const h = $('#hint'); h.textContent = t(o[dev] || o.all); h.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => h.classList.remove('on'), 5200); };
 const show = id => { document.activeElement?.blur?.(); for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); $('#hud').classList.toggle('on', state === 'play' || state === 'pause'); $('#touch').classList.toggle('on', state === 'play'); };
 async function wipe(fn) { if (busy) return; busy = true; const w = $('#wipe'); w.classList.add('on'); await new Promise(r => setTimeout(r, 430)); fn(); await new Promise(r => setTimeout(r, 120)); w.classList.remove('on'); busy = false; }
 
@@ -104,7 +105,9 @@ function command(c, e) {
   else if (state === 'pause') { if (c === 'pause' || (c === 'ok' && e?.target?.tagName !== 'BUTTON')) pause(false); if (c === 'retry') enter(li); }
   else if (state === 'res' && c === 'ok' && e?.target?.tagName !== 'BUTTON' && doneT > .8) toMap(); else if (state === 'res' && c === 'retry') enter(li);
 }
-const mute = () => { const m = toggleMute(); for (const b of document.querySelectorAll('.mute')) { b.setAttribute('aria-pressed', m); b.textContent = m ? 'Audio spento' : 'Audio acceso'; } };
+const mute = () => { const m = toggleMute(); for (const b of document.querySelectorAll('.mute')) { b.setAttribute('aria-pressed', m); b.textContent = t(m ? 'Audio spento' : 'Audio acceso'); } muted = m; };
+let muted = false;
+function language(l) { setLang(l); if (save.intro) $('#start').textContent = t('Continua'); if (muted) for (const b of document.querySelectorAll('.mute')) b.textContent = t('Audio spento'); const b = $('#lang'); b.textContent = l === 'it' ? 'English' : 'Italiano'; b.lang = l === 'it' ? 'en' : 'it'; }
 const mapSong = a => play(['map', 'map2', 'map3'][a], a ? 3 : 1 + save.done);
 function toTitle() { if (state !== 'title') wipe(() => { state = 'title'; if (view.act) view.buildMap(0); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; show('title'); mapSong(0); }); }
 const INTRO = [
@@ -114,7 +117,7 @@ const INTRO = [
 ];
 function start() { initAudio(); sfx({ t: 'ok' }); mapSong(actOf(Math.min(save.done, LEVELS.length - 1))); toMap(); }
 function story(p, end) { wipe(() => { state = 'story'; storyA = p; storyEnd = () => { if (state === 'story') end(); }; storyI = -1; show('story'); nextPanel(); }); }
-function nextPanel() { storyI++; if (storyI >= storyA.length) return storyEnd(); sfx({ t: 'ui' }); const [src, tx] = storyA[storyI], im = $('#panel'); im.classList.remove('go'); im.src = src; im.alt = tx; void im.offsetWidth; im.classList.add('go'); const p = $('#caption'); p.replaceChildren(...tx.split(' ').map((w, i) => { const s = el('span', '', w + ' '); s.style.animationDelay = i * 45 + 'ms'; return s; })); $('#dots').textContent = `${storyI + 1} di ${storyA.length}`; }
+function nextPanel() { storyI++; if (storyI >= storyA.length) return storyEnd(); sfx({ t: 'ui' }); const [src, it] = storyA[storyI], tx = t(it), im = $('#panel'); im.classList.remove('go'); im.src = src; im.alt = tx; void im.offsetWidth; im.classList.add('go'); const p = $('#caption'); p.replaceChildren(...tx.split(' ').map((w, i) => { const s = el('span', '', w + ' '); s.style.animationDelay = i * 45 + 'ms'; return s; })); $('#dots').textContent = t('{0} di {1}', storyI + 1, storyA.length); }
 const unlocked = i => i <= save.done;
 // alla mappa, passando per il prologo dell'atto se è la prima volta
 function toMap(i) {
@@ -126,20 +129,20 @@ function openMap(to, from = to) { state = 'map'; act = actOf(to); view.buildMap(
 const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 const BOSS = { re: ['Re Sbadiglio', 'Affronta il Re', 'Canta! Raccogli le note d’oro', 'Dorme…'], sveglia: ['La Gran Sveglia', 'Affronta la Sveglia', 'Suona le campane!', 'Si è scaricata…'], mezzanotte: ['Mezzanotte', 'Affronta Mezzanotte', 'Accendi tutti i lumi!', 'Ascolta…'] }, bossOf = L => L.boss && BOSS[L.boss === true ? 're' : L.boss];
 function cards() {
-  const A = ACTS[act]; $('#acts').replaceChildren(...ACTS.map((a, k) => { const b = el('button', 'act' + (k === act ? ' on' : ''), ['I', 'II', 'III'][k]); b.disabled = !unlocked(a.from); b.setAttribute('aria-label', `${a.sub}: ${unlocked(a.from) ? a.name : 'ancora chiuso'}`); b.addEventListener('click', () => { if (k !== act) toMap(Math.min(save.done, a.to)); }); return b; }));
-  $('#cards').replaceChildren(...LEVELS.map((L, i) => { if (i < A.from || i > A.to) return null; const b = el('button', 'card'), d = save.lv[L.id], o = unlocked(i); b.disabled = !o; b.dataset.i = i; b.append(el('small', '', L.sub), el('b', '', o ? L.name : 'Ancora lontano')); const r = el('span', 'row'); if (!L.boss) for (let k = 0; k < 3; k++) r.append(el('i', 'dream' + (d?.dreams?.[k] ? ' got' : ''))); if (d) { r.append(el('em', '', fmt(d.time))); r.append(el('strong', 'rk', d.rank)); } b.append(r); b.addEventListener('click', () => sel === i ? enter(i) : pick(i)); return b; }).filter(Boolean));
-  const n = dreams(), nx = FLAMES.find(f => f.at > n); $('#mname').textContent = A.name; $('#dreams').textContent = `Sogni: ${n} di ${TOT}` + (nx ? `. A ${nx.at}: fiamma ${nx.n}` : ''); $('#flame').textContent = 'Fiamma: ' + flame().n; $('#flame').hidden = flames().length < 2;
+  const A = ACTS[act]; $('#acts').replaceChildren(...ACTS.map((a, k) => { const b = el('button', 'act' + (k === act ? ' on' : ''), ['I', 'II', 'III'][k]); b.disabled = !unlocked(a.from); b.setAttribute('aria-label', `${t(a.sub)}: ${t(unlocked(a.from) ? a.name : 'ancora chiuso')}`); b.addEventListener('click', () => { if (k !== act) toMap(Math.min(save.done, a.to)); }); return b; }));
+  $('#cards').replaceChildren(...LEVELS.map((L, i) => { if (i < A.from || i > A.to) return null; const b = el('button', 'card'), d = save.lv[L.id], o = unlocked(i); b.disabled = !o; b.dataset.i = i; b.append(el('small', '', t(L.sub)), el('b', '', t(o ? L.name : 'Ancora lontano'))); const r = el('span', 'row'); if (!L.boss) for (let k = 0; k < 3; k++) r.append(el('i', 'dream' + (d?.dreams?.[k] ? ' got' : ''))); if (d) { r.append(el('em', '', fmt(d.time))); r.append(el('strong', 'rk', d.rank)); } b.append(r); b.addEventListener('click', () => sel === i ? enter(i) : pick(i)); return b; }).filter(Boolean));
+  const n = dreams(), nx = FLAMES.find(f => f.at > n); $('#mname').textContent = t(A.name); $('#dreams').textContent = t('Sogni: {0} di {1}', n, TOT) + (nx ? t('. A {0}: fiamma {1}', nx.at, t(nx.n)) : ''); $('#flame').textContent = t('Fiamma: {0}', t(flame().n)); $('#flame').hidden = flames().length < 2;
 }
 function pick(i, q) {
   if (i < 0 || i >= LEVELS.length || !unlocked(i)) return; if (actOf(i) !== act) return toMap(i); if (!q) sfx({ t: 'ui' }); sel = i;
-  for (const b of document.querySelectorAll('.card')) { const on = +b.dataset.i === i; b.classList.toggle('sel', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } $('#go').textContent = bossOf(LEVELS[i])?.[1] || 'Entra';
+  for (const b of document.querySelectorAll('.card')) { const on = +b.dataset.i === i; b.classList.toggle('sel', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } $('#go').textContent = t(bossOf(LEVELS[i])?.[1] || 'Entra');
 }
-const opts = () => { $('#calm').textContent = 'Modalità serena: ' + (save.calm ? 'sì' : 'no'); $('#calm').setAttribute('aria-pressed', save.calm); $('#ghost').textContent = 'Fantasma: ' + (save.ghost ? 'sì' : 'no'); $('#ghost').setAttribute('aria-pressed', save.ghost); $('#calmtx').hidden = !save.calm; };
+const opts = () => { $('#calm').textContent = t('Modalità serena: {0}', t(save.calm ? 'sì' : 'no')); $('#calm').setAttribute('aria-pressed', save.calm); $('#ghost').textContent = t('Fantasma: {0}', t(save.ghost ? 'sì' : 'no')); $('#ghost').setAttribute('aria-pressed', save.ghost); $('#calmtx').hidden = !save.calm; };
 function enter(i) {
   sfx({ t: 'ok' }); wipe(() => {
     li = i; const L = LEVELS[i]; W = makeWorld(L, POWERS(L.boss ? i : Math.max(save.done, i))); W.calm = W.eased = save.calm; rec = []; ghost = !L.boss && save.ghost ? loadGhost(L.id) : null; view.buildLevel(L, i, W); dress(); state = 'play'; acc = 0; doneT = 0; slow = 0; freeze = 0; hinted.clear(); prev = { x: W.p.x, y: W.p.y }; latchJ = latchD = false; T.jump = T.dash = false; shown = {};
     $('#bd').style.visibility = W.powers.dash ? '' : 'hidden'; $('#hint').classList.remove('on'); $('#bossbar').hidden = !L.boss; if (W.boss) $('#bossbar div').replaceChildren(...Array.from({ length: W.boss.n }, () => el('i'))); $('#counts').hidden = !!L.boss; $('#ds').replaceChildren(...W.stars.map(() => el('i', 'dream')));
-    const c = $('#card'); c.replaceChildren(el('small', '', L.sub), el('b', '', L.name)); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); play(L.theme, 3); duck(false); show('none'); if (L.boss) setTimeout(() => say(L.boss === true ? 'boss' : L.boss), 1600);
+    const c = $('#card'); c.replaceChildren(el('small', '', t(L.sub)), el('b', '', t(L.name))); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); play(L.theme, 3); duck(false); show('none'); if (L.boss) setTimeout(() => say(L.boss === true ? 'boss' : L.boss), 1600);
   });
 }
 function pause(v) { if (v && state === 'play' && !W.done) { state = 'pause'; duck(true); opts(); show('pause'); $('#resume').focus({ preventScroll: true }); } else if (!v && state === 'pause') { state = 'play'; duck(false); show('none'); latchJ = latchD = false; } }
@@ -152,11 +155,11 @@ function results() {
     state = 'res'; doneT = -9; play('end', 3);
     if (li === 3) return story([[s4, 'Re Sbadiglio chiuse gli occhi, e russò così piano che le nuvole si fermarono ad ascoltare. Nonna Balena riprese quota, cantando. E Favilla, per la prima volta, si concesse un sogno.']], () => toMap(first ? undefined : 3));
     if (li === 7) return toMap(first ? undefined : 7);
-    return story([[s9, 'Favilla smise di cantare e restò in ascolto. Sentì Mezzanotte respirare. «Senza il silenzio tra una nota e l’altra», le disse, «non c’è canzone».'], [s10, 'Da quella notte la ninna nanna ha una pausa in più, lunga un respiro. È lei. E quando la senti, la Luna si accende, la balena vola, e il Re, finalmente, russa.']], () => { save.end = true; store(); const n = dreams(); $('#fin').textContent = n >= TOT ? 'Hai ritrovato ogni sogno: la tua fiamma ora è luce di luna.' : `Ti mancano ${TOT - n} sogni nascosti: ognuno avvicina una nuova fiamma.`; wipe(() => { state = 'end'; view.buildMap(0); dress(); sel = 3; view.hx = view.nodes[3][0]; mapSong(0); show('end'); }); });
+    return story([[s9, 'Favilla smise di cantare e restò in ascolto. Sentì Mezzanotte respirare. «Senza il silenzio tra una nota e l’altra», le disse, «non c’è canzone».'], [s10, 'Da quella notte la ninna nanna ha una pausa in più, lunga un respiro. È lei. E quando la senti, la Luna si accende, la balena vola, e il Re, finalmente, russa.']], () => { save.end = true; store(); const n = dreams(); $('#fin').textContent = n >= TOT ? t('Hai ritrovato ogni sogno: la tua fiamma ora è luce di luna.') : t('Ti mancano {0} sogni nascosti: ognuno avvicina una nuova fiamma.', TOT - n); wipe(() => { state = 'end'; view.buildMap(0); dress(); sel = 3; view.hx = view.nodes[3][0]; mapSong(0); show('end'); }); });
   }
-  state = 'res'; doneT = 0; $('#rname').textContent = L.sub.replace(/strofa|ricordo|luce/, m => m + (m === 'ricordo' ? ' è tuo' : ' è tua')); const rr = $('#rank'); rr.textContent = rank; rr.className = 'rk-' + rank; void rr.offsetWidth; rr.classList.add('pop');
-  $('#rstat').replaceChildren(...[['Note', `${got} di ${n}`], ['Tempo', fmt(W.time) + (old && W.time < old.time ? ' record!' : '')], ['Catena', `×${W.best}`], ['Cadute', W.deaths]].map(([a, b]) => { const d = el('div'); d.append(el('span', '', a), el('b', '', String(b))); return d; })); $('#rd').replaceChildren(...ds.map(d => el('i', 'dream big' + (d ? ' got' : ''))));
-  $('#rnew').textContent = fresh ? `Nuova fiamma: ${fresh.n}! La scegli dalla mappa.` : first ? NEWS[li] : rank === 'S' ? 'Perfetta. Nonna Balena sorride.' : W.eased ? 'Con la modalità serena il voto più alto è A.' : rival && W.time < rival.t ? 'Hai battuto il tuo fantasma. Ora ne corre uno più veloce.' : 'Per la S: raccogli tutto, corri e non spezzare la catena.'; show('res'); $('#rgo').focus({ preventScroll: true });
+  state = 'res'; doneT = 0; $('#rname').textContent = t(L.sub.replace(/strofa|ricordo|luce/, m => m + (m === 'ricordo' ? ' è tuo' : ' è tua'))); const rr = $('#rank'); rr.textContent = rank; rr.className = 'rk-' + rank; void rr.offsetWidth; rr.classList.add('pop');
+  $('#rstat').replaceChildren(...[['Note', t('{0} di {1}', got, n)], ['Tempo', fmt(W.time) + (old && W.time < old.time ? t(' record!') : '')], ['Catena', `×${W.best}`], ['Cadute', W.deaths]].map(([a, b]) => { const d = el('div'); d.append(el('span', '', t(a)), el('b', '', String(b))); return d; })); $('#rd').replaceChildren(...ds.map(d => el('i', 'dream big' + (d ? ' got' : ''))));
+  $('#rnew').textContent = fresh ? t('Nuova fiamma: {0}! La scegli dalla mappa.', t(fresh.n)) : t(first ? NEWS[li] : rank === 'S' ? 'Perfetta. Nonna Balena sorride.' : W.eased ? 'Con la modalità serena il voto più alto è A.' : rival && W.time < rival.t ? 'Hai battuto il tuo fantasma. Ora ne corre uno più veloce.' : 'Per la S: raccogli tutto, corri e non spezzare la catena.'); show('res'); $('#rgo').focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- HUD
@@ -167,9 +170,9 @@ function hud() {
   put('n', W.notesGot, v => { $('#nn').textContent = `${v}/${W.notes.length}`; const e = $('#notes'); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); });
   put('t', Math.floor(W.time), () => { $('#time').textContent = fmt(W.time).split('.')[0]; });
   put('ds', W.stars.filter(s => s.got).length, () => [...$('#ds').children].forEach((d, i) => d.classList.toggle('got', W.stars[i].got)));
-  put('ch', W.chain, v => { const c = $('#chain'); c.classList.toggle('on', v > 2); if (v > 2) { c.firstElementChild.textContent = '×' + v; c.lastElementChild.textContent = v >= 40 ? 'Leggenda!' : v >= 25 ? 'Magnifico!' : v >= 12 ? 'Che melodia!' : 'Catena'; c.style.setProperty('--h', Math.max(0, 48 - v)); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
+  put('ch', W.chain, v => { const c = $('#chain'); c.classList.toggle('on', v > 2); if (v > 2) { c.firstElementChild.textContent = '×' + v; c.lastElementChild.textContent = t(v >= 40 ? 'Leggenda!' : v >= 25 ? 'Magnifico!' : v >= 12 ? 'Che melodia!' : 'Catena'); c.style.setProperty('--h', Math.max(0, 48 - v)); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
   if (W.chain > 2) $('#chain').style.setProperty('--p', W.chainT / 170);
-  if (W.boss) { put('ph', W.boss.phase, v => document.querySelectorAll('#bossbar i').forEach((h, i) => h.classList.toggle('got', i < v))); put('bs', (B => W.boss.asleep ? B[3] : W.boss.state !== 'verse' ? B[0] : W.boss.kind === 'mezzanotte' && W.boss.phase === 3 ? 'Ora canta. Con lei' : B[2])(BOSS[W.boss.kind]), v => { $('#bs').textContent = v; }); }
+  if (W.boss) { put('ph', W.boss.phase, v => document.querySelectorAll('#bossbar i').forEach((h, i) => h.classList.toggle('got', i < v))); put('bs', (B => W.boss.asleep ? B[3] : W.boss.state !== 'verse' ? B[0] : W.boss.kind === 'mezzanotte' && W.boss.phase === 3 ? 'Ora canta. Con lei' : B[2])(BOSS[W.boss.kind]), v => { $('#bs').textContent = t(v); }); }
 }
 function handle(e) {
   view.event(e); sfx(e, W.chain);
@@ -201,12 +204,13 @@ function tick(dt) {
 let bot = null;
 
 (async () => {
-  try { view = new View($('#c')); } catch (e) { $('#loadmsg').textContent = 'Questo gioco ha bisogno di WebGL 2. Prova con un browser aggiornato o attiva l’accelerazione grafica.'; return; }
+  language(save.lang || getLang());
+  try { view = new View($('#c')); } catch (e) { $('#loadmsg').textContent = t('Questo gioco ha bisogno di WebGL 2. Prova con un browser aggiornato o attiva l’accelerazione grafica.'); return; }
   await view.load({ models, terrain: [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12] }); addEventListener('resize', () => view.resize());
-  const on = (q, f) => $(q).addEventListener('click', f); on('#start', start); on('#next', nextPanel); on('#skip', () => storyEnd()); on('#go', () => enter(sel)); on('#resume', () => pause(false)); on('#again', () => enter(li)); on('#tomap', () => { duck(false); toMap(li); }); on('#rgo', () => { duck(false); toMap(); }); on('#rre', () => enter(li)); on('#bp', () => pause(true)); on('#endmap', () => toMap(12)); on('#calm', () => { save.calm = !save.calm; W.calm = save.calm; if (save.calm) W.eased = true; store(); opts(); }); on('#ghost', () => { save.ghost = !save.ghost; if (save.ghost && !W.L.boss) ghost ||= loadGhost(W.L.id); store(); opts(); }); on('#flame', () => { const F = flames(); save.flame = F[(F.indexOf(flame()) + 1) % F.length].n; store(); dress(); sfx({ t: 'ember' }); $('#flame').textContent = 'Fiamma: ' + flame().n; }); on('#back', toTitle); for (const b of document.querySelectorAll('.mute')) b.addEventListener('click', mute);
-  view.buildMap(0); dress(); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; if (save.intro) $('#start').textContent = 'Continua'; state = 'title'; show('title'); $('#start').focus({ preventScroll: true });
+  const on = (q, f) => $(q).addEventListener('click', f); on('#start', start); on('#lang', () => { save.lang = getLang() === 'it' ? 'en' : 'it'; language(save.lang); store(); }); on('#next', nextPanel); on('#skip', () => storyEnd()); on('#go', () => enter(sel)); on('#resume', () => pause(false)); on('#again', () => enter(li)); on('#tomap', () => { duck(false); toMap(li); }); on('#rgo', () => { duck(false); toMap(); }); on('#rre', () => enter(li)); on('#bp', () => pause(true)); on('#endmap', () => toMap(12)); on('#calm', () => { save.calm = !save.calm; W.calm = save.calm; if (save.calm) W.eased = true; store(); opts(); }); on('#ghost', () => { save.ghost = !save.ghost; if (save.ghost && !W.L.boss) ghost ||= loadGhost(W.L.id); store(); opts(); }); on('#flame', () => { const F = flames(); save.flame = F[(F.indexOf(flame()) + 1) % F.length].n; store(); dress(); sfx({ t: 'ember' }); $('#flame').textContent = t('Fiamma: {0}', t(flame().n)); }); on('#back', toTitle); for (const b of document.querySelectorAll('.mute')) b.addEventListener('click', mute);
+  view.buildMap(0); dress(); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; state = 'title'; show('title'); $('#start').focus({ preventScroll: true });
   // appigli per i test automatici (tools/shots.cjs)
-  globalThis.favilla = { get W() { return W; }, get state() { return state; }, view, save, tick, enter, toMap, step, bot: f => { bot = f; }, manual() { loopOn = false; }, results };
+  globalThis.favilla = { get W() { return W; }, get state() { return state; }, view, save, tick, enter, toMap, step, bot: f => { bot = f; }, miss, language, play, manual() { loopOn = false; }, results };
   if (loopOn) requestAnimationFrame(n => { last = n; loop(n); });
 })();
 let loopOn = !new URLSearchParams(location.search).has('test');

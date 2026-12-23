@@ -7,9 +7,11 @@
   "scripts": {
     "art": "node tools/art.mjs",
     "build": "node tools/build.mjs",
+    "itch": "node tools/itch.mjs",
     "solve": "node tools/solve.mjs"
   },
   "devDependencies": {
+    "@fontsource/grandstander": "^5.3.1",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",

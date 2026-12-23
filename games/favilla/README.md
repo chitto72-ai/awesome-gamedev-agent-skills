@@ -1,6 +1,6 @@
 # Favilla e la Ninna Nanna Rubata
 
-Platform fantasy cartoon per browser, in italiano. Apri `index.html` con un doppio clic: è tutto lì dentro.
+Platform fantasy cartoon per browser, in italiano e inglese. Apri `index.html` con un doppio clic: è tutto lì dentro.
 
 Altrove vive sul dorso di Nonna Balena, che vola finché canta. Re Sbadiglio, insonne da mille anni,
 le ha rubato la ninna nanna. Favilla, una scintilla uscita da un lampione, la rimette insieme una nota
@@ -59,5 +59,10 @@ node tools/solve.mjs 0
 `node tools/solve.mjs 5 25 194 9` esplora per 25 secondi i dintorni di un punto, per vedere se note e sogni si raggiungono.
 `tools/flow.cjs` gioca una partita intera in Chromium con Playwright, usando i percorsi salvati dai bot.
 
-Il carattere Grandstander arriva da Google Fonts. Senza rete il gioco usa un carattere di sistema.
+Il gioco parla italiano e inglese: `src/lingua.js` usa la frase italiana come chiave. La lingua iniziale è quella del
+browser e si cambia dal titolo.
+
+`npm run itch` prepara il pacchetto per itch.io; testi, immagini e istruzioni sono in `itch/`.
+
+Il carattere Grandstander (SIL Open Font License) è incorporato nella pagina, che quindi funziona anche senza rete.
 three.js è distribuito con licenza MIT.

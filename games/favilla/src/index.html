@@ -3,8 +3,8 @@
 <title>Favilla e la Ninna Nanna Rubata</title>
 <meta name="claude:search" content="Platform 3D a scorrimento in stile fantasy cartoon, in italiano. Si guida Favilla, una scintilla con i capelli di fuoco, tra isole volanti, sogni e una Luna spenta: si corre, salta, scatta e plana raccogliendo le note di una ninna nanna, per far addormentare Re Sbadiglio e consolare Mezzanotte. Tre atti, tredici tappe, tre boss, mondi di dolci, mare, orologi, ghiaccio, lava e Luna, salti a parete, soffioni, nuoto, inseguimenti, fantasma del tempo migliore, segreti e voti. Tastiera, gamepad o touch.">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800;900&display=swap">
 <style>
+/*CARATTERE*/
 :root{color-scheme:dark;--ink:#fff8ea;--night:#2a1550;--plum:#4b2585;--fire:#ff6a2b;--sun:#ffd34d;--sky:#7deaff;--rose:#ff4f86;font:600 17px/1.45 Grandstander,"Baloo 2","Trebuchet MS",sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#241248;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -20,7 +20,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 h1{font-weight:900;line-height:.82;letter-spacing:-.03em;filter:drop-shadow(0 9px 0 #7a1f4a) drop-shadow(0 18px 26px #2a1550a0)}
 h1 b{display:block;font-size:clamp(76px,15.5vw,196px);color:#ffb52e;background:linear-gradient(#fff3a8 18%,#ffc53a 45%,#ff6a2b 82%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.09em .06em 0}
 h1 span{display:block;font-size:clamp(23px,4.3vw,54px);line-height:1;letter-spacing:-.01em;color:#fff8ea;margin-top:.02em}
-#title .foot{display:grid;gap:16px;justify-items:center}#title p{font-size:15px;text-shadow:0 2px 6px #2a1550}
+#title{position:fixed}#lang{position:absolute;top:clamp(12px,2.6vh,26px);right:clamp(12px,2.4vw,30px)}#title .foot{display:grid;gap:16px;justify-items:center}#title p{font-size:15px;text-shadow:0 2px 6px #2a1550}
 /* storia */
 #story{background:#180a35;align-items:flex-end;justify-content:center}
 #panel{position:absolute;inset:0 0 auto;width:100%;height:86%;object-fit:cover;object-position:50% 62%;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000);transform-origin:50% 30%}#panel.go{animation:kb 16s linear both,fade .8s both}
@@ -63,7 +63,7 @@ h1 span{display:block;font-size:clamp(23px,4.3vw,54px);line-height:1;letter-spac
 #wipe{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 var(--r),#ffb52e calc(var(--r) + .5%),#ff6a2b calc(var(--r) + 3%),#3a1c70 calc(var(--r) + 6%));transition:--r .42s ease-in-out;--r:110%}#wipe.on{--r:-7%}@property --r{syntax:"<percentage>";inherits:false;initial-value:110%}
 #load{background:#3a1c70;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:22px;z-index:8}
 @media(max-width:720px){#res,#end{justify-content:center;background:#2a155080;padding:14px}.card{width:178px}#rank{font-size:92px}#map header .r{margin-left:0}}
-@media(max-height:520px){#rank{font-size:48px}#res .dream.big{width:26px;height:26px}#res .big{min-height:44px;font-size:18px}.panel{gap:8px;padding:14px 26px;width:min(100%,560px)}#title .foot{gap:8px}h1 b{font-size:min(15.5vw,84px)}h1 span{font-size:24px}#title p{display:none}#map header{padding:10px 14px;gap:6px 14px;font-size:15px}.act{height:38px;min-width:40px}#map .alt{min-height:38px;padding:.3em .9em .2em}.card{padding:8px 14px}#map .dock{gap:6px}#caption{min-height:2.9em}#story .low{gap:8px;padding-top:26px}}
+@media(max-height:520px){#rank{font-size:48px}#res .dream.big{width:26px;height:26px}#res .big{min-height:44px;font-size:18px}.panel{gap:8px;padding:14px 26px;width:min(100%,560px)}#title{position:fixed}#lang{position:absolute;top:clamp(12px,2.6vh,26px);right:clamp(12px,2.4vw,30px)}#title .foot{gap:8px}h1 b{font-size:min(15.5vw,84px)}h1 span{font-size:24px}#title p{display:none}#map header{padding:10px 14px;gap:6px 14px;font-size:15px}.act{height:38px;min-width:40px}#map .alt{min-height:38px;padding:.3em .9em .2em}.card{padding:8px 14px}#map .dock{gap:6px}#caption{min-height:2.9em}#story .low{gap:8px;padding-top:26px}}
 @media(prefers-reduced-motion:reduce){#panel.go,#card.on,#caption span,.bump{animation-duration:.01s}#card.on{animation:card 2.7s steps(1) both}}
 </style></head><body>
 <canvas id="c" aria-label="Favilla, gioco di piattaforme"></canvas>
@@ -72,7 +72,7 @@ h1 span{display:block;font-size:clamp(23px,4.3vw,54px);line-height:1;letter-spac
 <div class="tr"><span id="time">0:00</span><button id="bp" aria-label="Pausa"></button></div>
 <div id="chain"><b></b><span></span></div><div id="card"></div><div id="hint" role="status"></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="bd" class="tb" aria-label="Scatto"><svg viewBox="0 0 32 38" fill="#ffb52e"><path d="M16 0C18 9 30 14 30 25C30 33 24 38 16 38C8 38 2 33 2 25C2 18 7 17 8 10C11 12 12 14 13 16C16 12 16 6 16 0Z"/></svg></button><button id="bj" class="tb" aria-label="Salto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff8ea" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V7M5.500 12.500 12 6l6.500 6.500M5 2.500h14"/></svg></button></div>
-<section id="title" class="scr"><h1><b>Favilla</b><span>e la Ninna Nanna Rubata</span></h1><div class="foot"><button id="start" class="big">Gioca</button><p>Frecce e spazio, gamepad o touch. Meglio con l’audio.</p></div></section>
+<section id="title" class="scr"><h1><b>Favilla</b><span>e la Ninna Nanna Rubata</span></h1><div class="foot"><button id="start" class="big">Gioca</button><p>Frecce e spazio, gamepad o touch. Meglio con l’audio.</p><button id="lang" class="alt" data-raw>English</button></div></section>
 <section id="story" class="scr"><img id="panel" alt=""><div class="low"><p id="caption"></p><div class="btns"><span id="dots"></span><button id="next" class="big">Avanti</button><button id="skip" class="alt">Salta</button></div></div></section>
 <section id="map" class="scr"><header><span id="acts"></span><b id="mname">Altrove</b><span id="dreams"></span><span class="r"><button class="alt" id="flame" hidden></button><button class="alt mute" aria-pressed="false">Audio acceso</button><button class="alt" id="back">Titolo</button></span></header><div class="dock"><div id="cards"></div><button id="go" class="big">Entra</button></div></section>
 <section id="pause" class="scr"><div class="panel"><h2>Un respiro</h2><p class="keys">Muoviti: frecce o A D. Salta: spazio. Scatta: X o maiusc. Pausa: Esc. Audio: M.</p><button id="resume" class="big">Riprendi</button><div class="btns"><button id="again" class="alt">Ricomincia</button><button id="tomap" class="alt">Mappa</button><button class="alt mute" aria-pressed="false">Audio acceso</button></div><div class="btns"><button id="calm" class="alt"></button><button id="ghost" class="alt"></button></div><p id="calmtx" class="keys" hidden>Niente danni: goditi la storia. Il voto più alto diventa A.</p></div></section>

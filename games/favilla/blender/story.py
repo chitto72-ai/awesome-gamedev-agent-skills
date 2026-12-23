@@ -128,6 +128,15 @@ if n == 10:  # tutti insieme sotto la Luna accesa
     for i in range(26): t = i / 25; put('note', (-9 + 17 * t, 9 - 3 * math.sin(t * 5), -1.5 + 4.6 * t + 1.7 * math.sin(t * 9)), 1.3, (0, R.uniform(-.3, .3), .2))
     clouds(36, (-34, 34), (-2, 50), (-11, -6.5), 1.8, 4); stars(130, (-60, 60), (58, 66), (4, 44), .5)
     light('SUN', (-24, -26, 18), '#ffd8c0', 2.7); light('POINT', (8.0, 7.5, 6.8), '#ffd890', 420, 1.0); light('AREA', (18, 20, 18), '#ff9ad8', 3200, 8, (0, 10, 0)); cam((-.5, -18, 2.0), (.2, 8, 1.4), 32)
+if n == 11:  # copertina: il centro 5:4 resta leggibile, il titolo va in alto
+    sky([(0, '#ffc07a'), (1, '#1c1a6e'), (.3, '#ff9a90'), (.5, '#d86ab8'), (.74, '#5a3ab8')], .9)
+    p = put('balena', (1.4, 21, -2.7), .84, (0, -.05, .42)); root = p['balena']
+    for k, l, s in island_deco(): q = put(k, l, s, (0, 0, R.random() * .8)); q[k].parent = root
+    h = put('hero', (-.35, -4.2, -.75), 2.0, (-.25, .2, .5)); h['hero_handL'].location = Vector((-.5, -.2, .86)); h['hero_handR'].location = Vector((.52, -.3, .6)); h['hero_footL'].location = Vector((-.16, .14, .02)); h['hero_footR'].location = Vector((.16, -.24, .2)); h['hero_flame'].rotation_euler.x += .25
+    for i in range(12): t = i / 11; a = -1.75 + 2.45 * t; put('note', (4.6 * math.cos(a) * (.75 + .5 * t) + .2, -2 + 5 * t, .3 + 2.6 * math.sin(a) + 2.2 * t), .8 + .5 * t, (0, R.uniform(-.3, .3), R.uniform(-.2, .3)))
+    for i in range(46): t = R.random(); put('ember' if i % 2 else 'star', (-.6 - 3.6 * t + R.gauss(0, .35), -3.8 + 1.5 * t, -.1 - .35 * t + R.gauss(0, .3)), R.uniform(.05, .17), (0, R.random() * 6, 0))
+    put('moonlamp', (-8.2, 26, 9.6), 2.6, (0, -.3, 0)); clouds(38, (-32, 32), (3, 50), (-12.5, -8.6), 1.8, 4); clouds(9, (-34, 34), (26, 50), (5, 20), 1.4, 3.2); stars(90, (-60, 60), (58, 66), (12, 44), .5)
+    light('SUN', (-24, -26, 18), '#ffe0c0', 3.0); light('POINT', (-.6, -6.6, 2.6), '#ffc060', 170, .4); light('AREA', (9, 0, 6), '#ff8ad8', 900, 5, (0, -4, 0)); cam((-.2, -14.5, .4), (.1, 2, 1.75), 34)
 bpy.ops.preferences.addon_enable(module='cycles'); S.render.engine = 'CYCLES'; S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 5
 S.render.resolution_x, S.render.resolution_y = 1920, 1080; S.view_settings.view_transform = 'Standard'; S.view_settings.look = 'None'; S.render.threads_mode = 'FIXED'; S.render.threads = 4
 S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 84; S.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)
