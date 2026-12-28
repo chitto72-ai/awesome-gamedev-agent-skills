@@ -28,7 +28,7 @@ def hero():
     def cheeks(p, c):
         d = min(math.dist(p, (sx * .2, -.23, .64)) for sx in (-1, 1))
         if d < .085: k = 1 - d / .085; return (*(c[:3] * (1 - k * .75) + lin('#ff7a5c') * k * .75), 1)
-    h.sph((.315, .295, .285), (0, 0, .74), SKIN, col2=SKIN2, seg=40, fn=cheeks)
+    h.sph((.325, .30, .295), (0, 0, .74), SKIN, col2=SKIN2, seg=46, fn=cheeks)
     for s in (-1, 1): h.bm(cone_bm(.085, .0, .26, 12), loc=(s * .29, .02, .77), rot=(0, s * 1.15, 0), scale=(1, .55, 1), col=SKIN, col2='#ff9a5c')
     h.tube([(-.05, -.284, .652), (-.022, -.292, .634), (.022, -.292, .634), (.05, -.284, .652)], .010, '#7a2a2a', seg=6)
     head = h.build(ao=.35, dist=.25)
@@ -55,10 +55,10 @@ def cone_bm(r1, r2, h, seg):
 
 def enemies():
     r = empty('sonno'); m = Model('sonno_body', (0, 0, 0), r)
-    m.box((1.0, .78, .72), (0, 0, .44), '#8a63d6', col2='#c9a6ff', bev=.3, seg=5, subsurf=1)
-    m.sph((.36, .1, .22), (0, -.36, .34), '#e9d8ff', seg=20)
+    m.guscio((1.06, .84, .80), (0, 0, .42), '#7d52d0', col2='#cdaaff', e=.74, seg=44, pat=lambda p: ('#efe2ff', (math.hypot(p[0] / .36, (p[2] - .32) / .25) - 1) * .3) if p[1] < -.1 else None)
+    pass
     for s in (-1, 1):
-        m.tube([(s * .3, -.4, .55), (s * .2, -.445, .50), (s * .1, -.43, .55)], .024, DARK, seg=6)
+        m.tube([(s * .3, -.385, .56), (s * .2, -.425, .51), (s * .1, -.43, .56)], .024, DARK, seg=6)
         m.sph((.06, .03, .035), (s * .33, -.38, .42), '#ff8fc0', seg=10); m.sph((.17, .22, .1), (s * .24, -.06, .08), '#5a3aa8', seg=14)
     m.sph((.055, .04, .075), (0, -.44, .36), '#4a1f5c', seg=12); m.build(ao=.6, dist=.5, ground=True)
     c = Model('sonno_cap', (0, 0, .78), r)
@@ -91,25 +91,33 @@ def pois(m, c, rx, rz, n, r):
     for i in range(n):
         z = .97 - .72 * (i + .3) / n; a = i * 2.4; q = math.sqrt(1 - z * z); d = Vector((q * math.cos(a), q * math.sin(a), z)); s = r * (.65 + .5 * ((i * .618) % 1))
         nr = Vector((d.x / rx, d.y / rx, d.z / rz)).normalized(); e = nr.to_track_quat('Z', 'Y').to_euler()
-        m.sph((s, s, s * .28), (c[0] + d.x * rx * .985, c[1] + d.y * rx * .985, c[2] + d.z * rz * .985), '#fffbe6', seg=14, rot=tuple(e), em=.3)
+        m.sph((s, s, s * .28), (c[0] + d.x * rx * .985, c[1] + d.y * rx * .985, c[2] + d.z * rz * .985), '#fffbe6', seg=9, rot=tuple(e), em=.3)
 
 def puffs(m, pts, c1, c2, bump=.14, sub=3, **k):
     for x, y, z, r in pts: m.ico((r, r * .95, r * .88), (x, y, z), c1, col2=c2, sub=sub, bump=r * bump, bf=2.2 / r, var=.15, **k)
     m.cull([(x, y, z, r * .86) for x, y, z, r in pts])
 
+def chioma(m, balls, c1, c2, tris=2600, vox=.08, seed=5):
+    # lobi grandi più una corona di lobi piccoli: tonda da lontano, viva da vicino
+    rs = random.Random(seed); extra = []
+    for x, y, z, r in balls:
+        for i in range(5):
+            a = i * 2.4 + rs.random(); h = rs.uniform(-.35, .8); q = math.sqrt(max(0, 1 - h * h)); s = r * rs.uniform(.36, .5); extra.append((x + math.cos(a) * q * r * .78, y + math.sin(a) * q * r * .7, z + h * r * .74, s))
+    m.lobi(list(balls) + extra, c1, c2, vox=vox, tris=tris)
+
 def props():
     m = Model('tree_a')
     m.tube([(0, 0, -.2), (.08, 0, .7), (-.05, .05, 1.5), (.08, 0, 2.4)], [.34, .22, .17, .12], '#7a4a34', col2='#a8683e', seg=12, bump=.03)
     m.tube([(0, 0, 1.3), (.5, -.1, 2.0)], [.1, .06], '#a8683e')
-    puffs(m, [(0, 0, 3.0, 1.05), (.8, -.1, 2.55, .7), (-.8, .1, 2.6, .75), (.1, -.55, 2.5, .68), (.35, .1, 3.75, .62), (-.35, 0, 3.6, .55)], '#3f9a3a', '#b8e84f'); m.build(dist=1.6, ground=True)
+    chioma(m, [(0, 0, 3.0, 1.05), (.85, -.1, 2.55, .72), (-.85, .1, 2.6, .76), (.1, -.6, 2.5, .68), (.38, .1, 3.75, .62), (-.38, 0, 3.6, .56)], '#1f7f3c', '#b4ea48'); m.build(dist=1.6, ground=True)
     m = Model('tree_b')
     m.tube([(0, 0, -.2), (-.1, 0, .9), (.1, 0, 2.0)], [.28, .17, .1], '#8a5038', col2='#b8764a', seg=12)
-    puffs(m, [(0, 0, 2.7, .8), (.55, 0, 2.35, .55), (-.55, -.1, 2.4, .58), (0, -.4, 2.25, .5), (0, .05, 3.3, .5)], '#e8567e', '#ffc4d4')
+    chioma(m, [(0, 0, 2.7, .8), (.6, 0, 2.35, .56), (-.6, -.1, 2.4, .6), (0, -.45, 2.25, .5), (0, .05, 3.35, .52)], '#d83a74', '#ffc6d6', 2000, seed=9)
     m.build(dist=1.4, ground=True, shade='#a04aa0')
     m = Model('pine')
     m.tube([(0, 0, -.2), (0, 0, 1.2)], [.24, .16], '#5a3a5a')
-    for i in range(4): m.lathe([(.05, -.05), (.95 - i * .19, 0), (.9 - i * .19, .1), (.45 - i * .1, .55), (.03, 1.1)], (0, 0, .9 + i * .72), '#14606c', col2='#3cc0a0', seg=18, bump=.09, bf=2.5)
-    m.build(dist=1.2, ground=True, sharp=.5)
+    for i in range(4): m.lathe([(.05, -.05), (.95 - i * .19, 0), (.9 - i * .19, .1), (.45 - i * .1, .55), (.03, 1.1)], (0, 0, .9 + i * .72), '#12586a', col2='#46cca6', seg=26, bump=.07, bf=2.0)
+    m.build(dist=1.2, ground=True, sharp=.9)
     for name, c1, c2, hh, rr in (('mush_a', '#e0357a', '#ff8ab0', 2.6, 1.3), ('mush_b', '#3a5fe0', '#7ad0ff', 1.7, .8)):
         m = Model(name)
         m.tube([(0, 0, -.2), (.1, 0, hh * .35), (-.06, 0, hh * .7), (0, 0, hh)], [rr * .26, rr * .17, rr * .14, rr * .2], '#e8dcff', col2='#fff4e8', seg=14)
@@ -117,10 +125,10 @@ def props():
         pois(m, (0, 0, hh - rr * .1), rr * 1.0, rr * .84, 13, rr * .17)
         m.lathe([(rr * .18, -.02), (rr * .9, -rr * .115), (rr * .18, -.05)], (0, 0, hh - .02), '#ffe9a0', seg=40, em=.7)
         m.build(dist=1.0, ground=True)
-    m = Model('bush'); puffs(m, [(0, 0, .35, .5), (.48, .05, .25, .36), (-.5, 0, .27, .4), (.1, -.25, .22, .34)], '#3a9440', '#a8e04a', sub=2); m.build(dist=.7, ground=True)
+    m = Model('bush'); chioma(m, [(0, 0, .35, .5), (.5, .05, .25, .37), (-.52, 0, .27, .41), (.1, -.28, .22, .34)], '#1f7a3c', '#a8e448', 900, .05, 7); m.build(dist=.7, ground=True)
     m = Model('rock')
-    for x, y, z, r in ((0, 0, .22, .5), (.5, -.1, .12, .3), (-.42, .15, .1, .25)): m.ico((r, r * .85, r * .75), (x, y, z), '#8f7a94', col2='#d8c8d0', sub=2, bump=r * .5, bf=1.6 / r)
-    m.build(dist=.6, ground=True, sharp=.35)
+    for x, y, z, r in ((0, 0, .22, .5), (.5, -.1, .12, .3), (-.42, .15, .1, .25)): m.ico((r, r * .85, r * .75), (x, y, z), '#8f7a94', col2='#d8c8d0', sub=3, bump=r * .28, bf=1.1 / r)
+    m.build(dist=.6, ground=True, sharp=1.2)
     m = Model('grass')
     for i in range(11):
         a, q = i * 2.4, .05 + .19 * ((i * .618) % 1); h = .26 + .24 * ((i * .37) % 1); x, y = q * math.cos(a), q * math.sin(a)
@@ -156,7 +164,7 @@ def props():
     for i in range(4): a = i / 4 * TAU + .78; m.tube([(.52 + .17 * math.cos(a), .17 * math.sin(a), 1.3), (.52 + .21 * math.cos(a), .21 * math.sin(a), 1.8)], .016, GOLD, seg=5)
     m.build(ao=.5, dist=.4, ground=True)
     m = Model('lantern_fire', (.52, 0, 1.36), r); m.lathe([(.01, 0), (.1, .05), (.12, .13), (.06, .27), (.003, .4)], (.52, 0, 1.34), '#ff7a1a', col2='#fff09a', seg=14, em=.8); m.build(ao=0)
-    m = Model('note'); m.sph((.17, .11, .135), (-.1, 0, -.2), '#ffb31a', col2='#ffe45a', seg=18, em=.45, rot=(0, -.35, 0)); m.tube([(.045, 0, -.18), (.045, 0, .3)], .035, '#ffd23f', em=.45, seg=8)
+    m = Model('note'); m.sph((.185, .12, .145), (-.1, 0, -.2), '#ff9a12', col2='#ffe45a', seg=22, em=.3, rot=(0, -.35, 0)); m.tube([(.045, 0, -.18), (.045, 0, .3)], .035, '#ffd23f', em=.45, seg=8)
     m.tube([(.045, 0, .3), (.16, 0, .2), (.26, 0, .1), (.22, 0, -.04)], [.05, .06, .045, .01], '#ffe45a', em=.45, seg=8); m.build(ao=0)
     pts = [((.5 if i % 2 == 0 else .24) * math.sin(i / 10 * TAU), (.5 if i % 2 == 0 else .24) * math.cos(i / 10 * TAU)) for i in range(10)]
     m = Model('star'); m.poly(pts, .2, (0, 0, 0), '#7af0ff', col2='#fdffff', bev=.06, seg=3, em=.5)
@@ -168,7 +176,7 @@ def props():
     rs = random.Random(8)
     for i in range(9): z = .2 + (i // 3) * .36; r = .3; x = -.36 + (i % 3) * .36; m.lathe([(r * .5, -.45), (r * .85, -.2), (r * .7, .25), (.01, .5)], (x, rs.uniform(-.2, .2), z), '#c02a9a', col2='#ffb0f0', seg=6, rot=(rs.uniform(-.4, .4), rs.uniform(-.5, .5), rs.random()), em=.2, em2=.5)
     m.box((1.1, .8, 1.1), (0, 0, .55), '#8a2a9a', col2='#e05ac8', bev=.2, em=.12); m.build(ao=.5, dist=.4, sharp=.25)
-    m = Model('mover'); puffs(m, [(-.32, 0, -.2, .2), (0, -.05, -.24, .25), (.32, 0, -.2, .2), (.16, -.22, -.2, .16), (-.16, .2, -.2, .18)], '#a8d8ff', '#ffffff', sub=3, bump=.05); m.box((1.0, .62, .11), (0, 0, -.055), '#ffc83d', col2='#fff0a8', bev=.05, seg=3, em=.1); m.build(ao=.4, dist=.3)
+    m = Model('mover'); puffs(m, [(-.32, 0, -.2, .2), (0, -.05, -.24, .25), (.32, 0, -.2, .2), (.16, -.22, -.2, .16), (-.16, .2, -.2, .18)], '#a8d8ff', '#ffffff', sub=3, bump=.05); m.box((1.0, .62, .13), (0, 0, -.065), '#ffc83d', col2='#fff0a8', bev=.05, seg=3, em=.1); m.build(ao=.4, dist=.3)
     m = Model('crumble')
     for i, x in enumerate((-.33, 0, .33)): m.box((.35, .62, .15), (x, 0, -.075), '#d07a4a', col2='#ffcf9a', bev=.045, seg=3, rot=(0, (.04, -.03, .02)[i], 0))
     for i in range(12): m.sph((.02, .03, .02), (-.42 + i * .076, -.12 + .24 * ((i * .618) % 1), .0), '#6a2f2a', seg=6)
@@ -190,7 +198,7 @@ def props():
     for z, x in ((1.4, -.2), (2.6, .25)): m.sph((.2, .12, .34), (x, -.88, z), '#ffd86a', seg=14, em=.8); m.torus(.27, .05, (x, -.9, z), '#c8a8f0', seg=20, scale=(1, 1.35, 1), rot=(math.pi / 2, 0, 0))
     m.build(dist=1.5, ground=True)
     m = Model('pillows')
-    for z, w, c1, c2, rz in ((.25, 1.7, '#e05a8a', '#ffb0c8', .1), (.68, 1.4, '#4a7ae0', '#a0d0ff', -.2), (1.06, 1.05, '#f0b03a', '#fff0a8', .3)): m.box((w, w * .75, .5), (0, 0, z), c1, col2=c2, bev=.2, seg=4, rot=(0, 0, rz)); [m.sph(.09, (sx * w * .5, sy * w * .37, z), WHITE, seg=8, rot=(0, 0, rz)) for sx in (-1, 1) for sy in (-1, 1)]
+    for z, w, c1, c2, rz in ((.25, 1.7, '#e05a8a', '#ffb0c8', .1), (.68, 1.4, '#4a7ae0', '#a0d0ff', -.2), (1.06, 1.05, '#f0b03a', '#fff0a8', .3)): m.guscio((w * 1.05, w * .8, .56), (0, 0, z), c1, col2=c2, e=.45, seg=40, rot=(0, 0, rz)); [m.sph(.09, (sx * w * .5, sy * w * .37, z), WHITE, seg=8, rot=(0, 0, rz)) for sx in (-1, 1) for sy in (-1, 1)]
     m.build(dist=.8, ground=True)
     m = Model('gear')
     k = 14; pg = []
@@ -201,8 +209,12 @@ def props():
     m.tube([(-.72, -.2, -.02), (-.62, -.235, -.07), (-.5, -.2, -.02)], .022, '#8a4a1a', seg=6); m.build(ao=0)
     for n, seed in (('cloud_a', 1), ('cloud_b', 5), ('cloud_c', 9)):
         rs = random.Random(seed); m = Model(n); balls = []
-        for i in range(9): x = -2.4 + i * .6; r = .55 + .75 * math.sin((i + .5) / 9 * math.pi) * rs.uniform(.75, 1.1); y = rs.uniform(-.35, .35); balls.append((x, y, r * .45, r * .8)); m.ico((r * 1.1, r * .8, r * .8), (x, y, r * .45), '#c8d0f8', col2='#ffffff', sub=3, bump=r * .08, bf=2 / r)
-        m.cull(balls, .92); m.build(ao=.45, dist=1.2, shade='#8a7ad8')
+        for i in range(7):
+            x = -2.4 + i * .8; q = math.sin((i + .7) / 7.4 * math.pi); r = .42 + .62 * q * rs.uniform(.85, 1.15); y = rs.uniform(-.25, .25); balls.append((x, y, r * .5, (r * 1.02, r * .95, r)))
+            if q > .55: balls.append((x + rs.uniform(-.3, .3), y - .15, r * 1.2 + rs.uniform(0, .3), (r * .78, r * .75, r * .76)))
+            balls.append((x + rs.uniform(-.3, .3), y - r * .75, r * .35, (r * .55, r * .5, r * .5)))
+        m.lobi(balls, '#b8c2f2', '#ffffff', vox=.10, lisci=3, tris=2600, giu=.55)
+        v = m.v[-1]; v[:, 2] = np.where(v[:, 2] < 0, v[:, 2] * .5, v[:, 2]); m.build(ao=.4, dist=1.2, shade='#9a8ae0', sharp=3)
     for n, a, b, c, seed in (('isle_a', '#6cc04a', '#c4ea62', '#a8705a', 3), ('isle_b', '#8a7ac8', '#e0c0f0', '#6a4a9a', 8)):
         m = Model(n); v, f = [], []; N, K = 40, 12
         for j in range(K):
@@ -216,11 +228,11 @@ def props():
 
 def boss():
     r = empty('re'); m = Model('re_body', (0, 0, 0), r)
-    def belly(p, c):
-        d = ((p[0] / 3.0) ** 2 + ((p[2] - 2.2) / 2.1) ** 2)
-        if p[1] < -1 and d < 1: return (*(lin('#e8d0ff') * (1 - d * .35)), 1)
-        if abs((p[0] + p[2] * .15) % 1.5 - .75) < .12 and p[2] < 5: return (*(c[:3] * .72), 1)
-    m.box((9.6, 5.2, 8.4), (0, 0, 4.0), '#5a35b0', col2='#a87af0', bev=2.4, seg=6, subsurf=1, fn=belly, bump=.25, bf=.5)
+    def belly(p):
+        d = math.sqrt((p[0] / 3.0) ** 2 + ((p[2] - 2.2) / 2.1) ** 2)
+        if p[1] < -1 and d < 1.12: return ('#eedcff', (d - 1) * .8)
+        return ('#5a2fb8', (abs((p[0] + p[2] * .15) % 1.5 - .75) - .15) * .8) if p[2] < 5.6 else ('#5a2fb8', .5)
+    m.guscio((10.2, 5.9, 8.9), (0, 0, 3.95), '#5a35b0', col2='#ae82f6', e=.62, seg=96, pat=belly, bump=.2, bf=.4)
     for s in (-1, 1):
         for z in (.3, 7.7): m.lathe([(.05, 0), (.55, .5), (.75, 1.1), (.3, 1.3)], (s * 3.55, 0, 1.0 if z < 1 else 7.0), GOLD, seg=14, rot=(0, s * (2.3 if z < 1 else .8), 0))
     for i in range(31):
@@ -240,7 +252,7 @@ def boss():
         l.bm(b, loc=(s * 1.7, -2.3, 6.1), scale=(1.06, .78, 1.2), col='#7a48c8', col2='#a87af0'); l.tube([(s * 1.7 + 1.06 * math.cos(q / 12 * math.pi), -2.3 - .78 * math.sin(q / 12 * math.pi), 6.1) for q in range(13)], .07, '#4a2590', seg=8); l.build(ao=0)
         w = Model('re_brow' + n, (s * 1.7, -2.7, 7.35), r); w.tube([(s * .85, -2.85, 7.3), (s * 1.7, -2.85, 7.6), (s * 2.6, -2.6, 7.35)], [.12, .24, .1], '#efe6ff', col2=WHITE, seg=10); w.build(ao=0)
         h = Model('re_hand' + n, (s * 7, -3, 0), r); H = Vector((s * 7, -3, 0))
-        h.box((2.5, 2.1, 1.7), H + Vector((0, 0, .9)), '#fff0dc', col2=WHITE, bev=.7, seg=5, subsurf=1)
+        h.guscio((2.6, 2.2, 1.8), H + Vector((0, 0, .9)), '#ffe6cc', col2=WHITE, e=.75, seg=36)
         for i in range(4): h.sph((.38, .62, .5), H + Vector((-.95 + i * .63, -.95, .55)), '#ffe8d0', col2=WHITE, seg=16)
         h.sph((.42, .6, .45), H + Vector((-s * 1.35, -.2, .9)), '#ffe8d0', col2=WHITE, seg=16, rot=(0, 0, s * .4)); h.torus(1.0, .3, H + Vector((0, .1, 1.9)), '#5a35b0', col2='#a87af0'); h.torus(.95, .16, H + Vector((0, .1, 2.2)), GOLD); h.build(ao=.6, dist=1)
     o = Model('re_mouth', (0, -2.7, 4.0), r); o.sph((.95, .5, .8), (0, -2.78, 3.85), '#2a0f38', col2='#5a1f5c', seg=28); o.sph((.55, .3, .3), (0, -3.12, 3.45), '#ff6a8a', seg=16); o.build(ao=0)
@@ -249,7 +261,7 @@ def boss():
     for i in range(8):
         a = i / 8 * TAU + .2; q = (1.78 * math.cos(a), 1.78 * math.sin(a)); c.bm(cone_bm(.42, .06, 1.25, 10), loc=(*q, 8.4), rot=(0, 0, a), scale=(.45, 1, 1), col=GOLD, col2='#fff0a0'); c.sph(.17, (*q, 9.72), '#ff5a8a', seg=12, em=.5); c.sph((.16, .16, .2), (1.92 * math.cos(a), 1.92 * math.sin(a), 8.25), ('#7af0ff', '#ff7ad0')[i % 2], seg=12, em=.5)
     c.lathe([(1.6, .3), (1.5, .8), (1.0, 1.3), (.01, 1.5)], (0, 0, 7.95), '#c22a5a', col2='#ff6a8a', seg=28); c.build(dist=1)
-    m = Model('pillow'); m.box((1.7, .9, 1.25), (0, 0, 0), '#ff7ab0', col2='#ffd0e4', bev=.42, seg=5, subsurf=1)
+    m = Model('pillow'); m.guscio((1.8, .95, 1.32), (0, 0, 0), '#ff6aa6', col2='#ffd0e4', e=.55, seg=36, pat=lambda p: ('#fff4fa', (abs((p[0] + p[2]) % .56 - .28) - .07) * .9))
     for sx in (-1, 1):
         for sz in (-1, 1): m.sph(.13, (sx * .82, 0, sz * .58), GOLD, seg=10)
     m.build(ao=.3, dist=.4)
@@ -257,7 +269,7 @@ def boss():
 
 def whale():
     r = empty('balena'); m = Model('balena_body', (0, 0, 0), r)
-    N, K = 72, 60; v, f = [], []
+    N, K = 150, 72; v, f = [], []
     for j in range(K + 1):
         t = j / K; x = -13 + 27 * t
         rad = 4.9 * (math.sin(min(1, t / .42) * math.pi / 2) ** .62 if t < .42 else (max(0, math.cos((t - .42) / .58 * math.pi / 2)) ** 1.25 * .93 + .07)); zc = .0 + 3.2 * max(0, t - .55) ** 2 * 5
@@ -265,13 +277,11 @@ def whale():
     for j in range(K):
         for i in range(N): a, b = j * N + i, j * N + (i + 1) % N; f.append((a, b, b + N, a + N))
     f.append(tuple(range(N))[::-1]); f.append(tuple(range(K * N, K * N + N)))
-    def skin(p, c):
-        t = (p[0] + 13) / 27; k = p[2] / 4.5
-        col = lin('#2f62c8') * (1 - max(0, k)) + lin('#5aa8f0') * max(0, k)
-        if k < -.25 - max(0, t - .4) * 1.7:
-            col = lin('#f0f4ff') * (.62 + .38 * (abs(math.sin(math.atan2(p[1], -p[2]) * 13)) > .35))
-        return (*col, 1)
-    m.raw(v, f, WHITE, fn=skin)
+    def skin(p, c): k = p[2] / 4.5; return (*(lin('#2456c0') * (1 - max(0, min(1, k * 1.1))) + lin('#6cb8fa') * max(0, min(1, k * 1.1))), 1)
+    def pancia(p):
+        t = (p[0] + 13) / 27; k = p[2] / 4.5; g = math.sin(math.atan2(p[1], -p[2]) * 13)
+        return (lin('#f4f7ff') * (.80 + .20 * max(-1, min(1, g * 1.6))), k + .25 + max(0, t - .4) * 1.7)
+    m.raw(v, f, WHITE, fn=skin, pat=pancia)
     for s in (-1, 1):
         m.sph((.62, .3, .7), (-9.3, s * 4.25, -.2), WHITE, seg=24); m.sph((.42, .26, .5), (-9.45, s * 4.42, -.22), '#1c1440', seg=20); m.sph(.15, (-9.6, s * 4.68, .05), WHITE, seg=10, em=.5)
         m.tube([(-10.1, s * 4.2, .85), (-9.3, s * 4.5, 1.05), (-8.5, s * 4.6, .8)], .1, '#1f48a0', seg=8)

@@ -33,7 +33,7 @@ const FX = document.documentElement, touch = matchMedia('(pointer: coarse)').mat
 const setDev = d => { if (d !== dev) { dev = d; FX.dataset.dev = d; } };
 
 // ---------------------------------------------------------------- salvataggio
-const KEY = 'favilla-1'; let save = { done: 0, lv: {}, intro: false, end: false, a1: false, a2: false, calm: false, ghost: true, flame: null, lang: null };
+const KEY = 'favilla-1'; let save = { done: 0, lv: {}, intro: false, end: false, a1: false, a2: false, calm: false, ghost: true, gfx: 'auto', flame: null, lang: null };
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* niente memoria: si gioca lo stesso */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* idem */ } };
 const dreams = () => LEVELS.reduce((n, L) => n + (save.lv[L.id]?.dreams || []).filter(Boolean).length, 0);
@@ -67,7 +67,7 @@ const stick = $('#stick'), knob = $('#knob');
   addEventListener('contextmenu', e => e.preventDefault()); }
 
 // ---------------------------------------------------------------- stato
-let state = 'load', act = 0, rec = [], ghost = null, view, W, li = 0, sel = 0, acc = 0, prev = { x: 0, y: 0 }, last = 0, slow = 0, freeze = 0, doneT = 0, hinted = new Set(), storyI = 0, storyA = [], storyEnd = null, busy = false;
+let state = 'load', act = 0, rec = [], ghost = null, view, W, li = 0, sel = 0, acc = 0, prev = { x: 0, y: 0 }, last = 0, slow = 0, colpo = 0, colpo0 = 1, doneT = 0, hinted = new Set(), storyI = 0, storyA = [], storyEnd = null, busy = false;
 const TXT = {
   move: { keys: 'Corri con ← → oppure A D', touch: 'Trascina a sinistra per correre', pad: 'Corri con la levetta' },
   jump: { keys: 'SPAZIO per saltare. Tienilo premuto per salire di più', touch: 'Tocca ⤒ per saltare. Tieni premuto per salire di più', pad: 'A per saltare. Tieni premuto per salire di più' },
@@ -137,10 +137,11 @@ function pick(i, q) {
   if (i < 0 || i >= LEVELS.length || !unlocked(i)) return; if (actOf(i) !== act) return toMap(i); if (!q) sfx({ t: 'ui' }); sel = i;
   for (const b of document.querySelectorAll('.card')) { const on = +b.dataset.i === i; b.classList.toggle('sel', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } $('#go').textContent = t(bossOf(LEVELS[i])?.[1] || 'Entra');
 }
-const opts = () => { $('#calm').textContent = t('Modalità serena: {0}', t(save.calm ? 'sì' : 'no')); $('#calm').setAttribute('aria-pressed', save.calm); $('#ghost').textContent = t('Fantasma: {0}', t(save.ghost ? 'sì' : 'no')); $('#ghost').setAttribute('aria-pressed', save.ghost); $('#calmtx').hidden = !save.calm; };
+const opts = () => { $('#calm').textContent = t('Modalità serena: {0}', t(save.calm ? 'sì' : 'no')); $('#calm').setAttribute('aria-pressed', save.calm); $('#ghost').textContent = t('Fantasma: {0}', t(save.ghost ? 'sì' : 'no')); $('#ghost').setAttribute('aria-pressed', save.ghost); $('#calmtx').hidden = !save.calm; $('#gfx').textContent = t('Grafica: {0}', t(save.gfx)); };
+const GFX = ['auto', 'alta', 'leggera'];
 function enter(i) {
   sfx({ t: 'ok' }); wipe(() => {
-    li = i; const L = LEVELS[i]; W = makeWorld(L, POWERS(L.boss ? i : Math.max(save.done, i))); W.calm = W.eased = save.calm; rec = []; ghost = !L.boss && save.ghost ? loadGhost(L.id) : null; view.buildLevel(L, i, W); dress(); state = 'play'; acc = 0; doneT = 0; slow = 0; freeze = 0; hinted.clear(); prev = { x: W.p.x, y: W.p.y }; latchJ = latchD = false; T.jump = T.dash = false; shown = {};
+    li = i; const L = LEVELS[i]; W = makeWorld(L, POWERS(L.boss ? i : Math.max(save.done, i))); W.calm = W.eased = save.calm; rec = []; ghost = !L.boss && save.ghost ? loadGhost(L.id) : null; view.buildLevel(L, i, W); dress(); state = 'play'; acc = 0; doneT = 0; slow = 0; colpo = 0; hinted.clear(); prev = { x: W.p.x, y: W.p.y }; latchJ = latchD = false; T.jump = T.dash = false; shown = {};
     $('#bd').style.visibility = W.powers.dash ? '' : 'hidden'; $('#hint').classList.remove('on'); $('#bossbar').hidden = !L.boss; if (W.boss) $('#bossbar div').replaceChildren(...Array.from({ length: W.boss.n }, () => el('i'))); $('#counts').hidden = !!L.boss; $('#ds').replaceChildren(...W.stars.map(() => el('i', 'dream')));
     const c = $('#card'); c.replaceChildren(el('small', '', t(L.sub)), el('b', '', t(L.name))); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); play(L.theme, 3); duck(false); show('none'); if (L.boss) setTimeout(() => say(L.boss === true ? 'boss' : L.boss), 1600);
   });
@@ -176,27 +177,46 @@ function hud() {
 }
 function handle(e) {
   view.event(e); sfx(e, W.chain);
-  if (e.t === 'kill' || e.t === 'smash' || e.t === 'bell') freeze = 4; if (e.t === 'star') freeze = 7; if (e.t === 'hurt') freeze = 5; if (e.t === 'slam') freeze = 2;
+  const k = { kill: .11, smash: .12, bell: .12, star: .2, hurt: .16, slam: .06 }[e.t]; if (k > colpo) colpo = colpo0 = k;
   if (e.t === 'goal') { slow = 1; duck(true); } if (e.t === 'asleep') { slow = 1; play('end', 3); }
   if (navigator.vibrate && dev === 'touch' && /hurt|slam|smash|star|shoot|bell/.test(e.t)) try { navigator.vibrate(35); } catch { /* */ }
 }
-function shadeAt() { if (!ghost || !save.ghost || W.done) return null; const q = W.tick / 4, i = Math.floor(q) * 2, p = ghost.p; if (i + 3 >= p.length) return null; const f = q % 1; return Math.abs(p[i + 2] - p[i]) > 60 ? [p[i] / 20, p[i + 1] / 20, 1] : [(p[i] + (p[i + 2] - p[i]) * f) / 20, (p[i + 1] + (p[i + 3] - p[i + 1]) * f) / 20, p[i + 2] < p[i] ? -1 : 1]; }
+function shadeAt(a = 0) { if (!ghost || !save.ghost || W.done) return null; const q = Math.max(0, W.tick - 1 + a) / 4, i = Math.floor(q) * 2, p = ghost.p; if (i + 3 >= p.length) return null; const f = q % 1; return Math.abs(p[i + 2] - p[i]) > 60 ? [p[i] / 20, p[i + 1] / 20, 1] : [(p[i] + (p[i + 2] - p[i]) * f) / 20, (p[i + 1] + (p[i + 3] - p[i + 1]) * f) / 20, p[i + 2] < p[i] ? -1 : 1]; }
+// Tutto ciò che la fisica muove si disegna tra un passo e il successivo: ricorda() prima del passo, sfuma() prima del disegno
+const CHIAVI = ['x', 'y', 'r', 'l', 'rot', 'a'], tieni = []; let mossi = [];
+function ricorda() {
+  const b = W.boss; mossi = [...W.enemies]; if (b) { mossi.push(b.hand, b.beam); for (const k of ['gears', 'rings', 'cols', 'lances', 'bubbles', 'pillows', 'waves', 'notes']) if (b[k]) mossi.push(...b[k]); }
+  for (const o of mossi) if (o) for (const k of CHIAVI) if (typeof o[k] === 'number') o['_' + k] = o[k]; W._time = W.time; W._front = W.front;
+}
+function sfuma(a) {
+  tieni.length = 0; const f = (o, k) => { const p = o['_' + k], v = o[k]; if (p === undefined || p === v || Math.abs(v - p) > 3) return; tieni.push(o, k, v); o[k] = p + (v - p) * a; };
+  for (const o of mossi) if (o) for (const k of CHIAVI) f(o, k); if (W.time !== undefined) f(W, 'time'); if (W.front !== undefined) f(W, 'front');
+}
+const rimetti = () => { for (let i = 0; i < tieni.length; i += 3) tieni[i][tieni[i + 1]] = tieni[i + 2]; };
+// il battito dello schermo: i fotogrammi arrivano a intervalli tremolanti, ma si vedono a passo costante
+const polso = { a: [], per: 1 / 60, deriva: 0 };
+function battito(raw) {
+  const P = polso; if (raw > .1) { P.deriva = 0; return .1; } P.a.push(raw); if (P.a.length > 40) { const q = [...P.a].sort((x, y) => x - y); P.per = q[14]; P.a = P.a.slice(-20); }
+  const k = Math.round(raw / P.per); if (k < 1 || k > 4 || P.per < .003 || Math.abs(raw - k * P.per) > P.per * .35) { P.deriva *= .8; return raw; }
+  P.deriva += raw - k * P.per; const c = P.deriva * .08; P.deriva -= c; return k * P.per + c;
+}
 function loop(now) {
-  requestAnimationFrame(loop); let dt = Math.min(.1, (now - last) / 1000 || .016); last = now; tick(dt);
+  requestAnimationFrame(loop); const raw = (now - last) / 1000 || .016; last = now; tick(battito(raw)); if (!document.hidden) view.adapt(raw);
 }
 function tick(dt) {
   const gp = pad();
   if (state === 'play') {
-    slow = Math.max(0, slow - dt * .9); acc += dt * (slow > 0 ? .35 : 1); let n = 0;
+    // colpo: un istante di rallentatore che si scioglie, al posto del fermo immagine
+    slow = Math.max(0, slow - dt * .9); const q = colpo / colpo0; colpo = Math.max(0, colpo - dt); acc += dt * (slow > 0 ? .35 : 1) * (colpo > 0 ? 1 - .92 * q * (2 - q) : 1); let n = 0;
     while (acc >= DT && n++ < 6) {
-      acc -= DT; if (freeze > 0) { freeze--; continue; }
+      acc -= DT; ricorda();
       prev = { x: W.p.x, y: W.p.y }; const x = (K.r ? 1 : 0) - (K.l ? 1 : 0) || T.x || gp?.x || 0;
       const inp = bot ? bot(W) : { x, jump: !!(K.j || T.jump || gp?.jump || latchJ), dash: !!(K.d || T.dash || gp?.dash || latchD) }; latchJ = latchD = false;
       if (!W.done && W.tick % 4 === 0) rec.push(Math.round(W.p.x * 20), Math.round(W.p.y * 20)); step(W, inp); if (Math.hypot(W.p.x - prev.x, W.p.y - prev.y) > 3) prev = { x: W.p.x, y: W.p.y }; const ev = W.ev; W.ev = []; ev.forEach(handle);
     }
     if (n >= 6) acc = 0;
     for (const [x, y, k] of W.L.signs || []) if (k && !hinted.has(k) && Math.abs(W.p.x - x) < 2.5 && Math.abs(W.p.y - y) < 6) { hinted.add(k); say(k); }
-    hud(); view.frame(W, prev, freeze > 0 ? 1 : acc / DT, dt, shadeAt());
+    hud(); const a = acc / DT; sfuma(a); view.frame(W, prev, a, dt, shadeAt(a)); rimetti();
     if (W.done && (doneT += dt) > (W.boss ? .2 : 2.6)) results();
   } else if (state === 'pause') view.render(0); else if (state === 'res') { doneT += dt; view.frame(W, W.p, 1, dt); }
   else if (state === 'title' || state === 'map' || state === 'end') view.mapFrame(state === 'map' ? 'map' : 'title', state === 'map' ? sel - ACTS[act].from : sel, save.done - (state === 'map' ? ACTS[act].from : 0), dt);
@@ -207,8 +227,8 @@ let bot = null;
   language(save.lang || getLang());
   try { view = new View($('#c')); } catch (e) { $('#loadmsg').textContent = t('Questo gioco ha bisogno di WebGL 2. Prova con un browser aggiornato o attiva l’accelerazione grafica.'); return; }
   await view.load({ models, terrain: [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12] }); addEventListener('resize', () => view.resize());
-  const on = (q, f) => $(q).addEventListener('click', f); on('#start', start); on('#lang', () => { save.lang = getLang() === 'it' ? 'en' : 'it'; language(save.lang); store(); }); on('#next', nextPanel); on('#skip', () => storyEnd()); on('#go', () => enter(sel)); on('#resume', () => pause(false)); on('#again', () => enter(li)); on('#tomap', () => { duck(false); toMap(li); }); on('#rgo', () => { duck(false); toMap(); }); on('#rre', () => enter(li)); on('#bp', () => pause(true)); on('#endmap', () => toMap(12)); on('#calm', () => { save.calm = !save.calm; W.calm = save.calm; if (save.calm) W.eased = true; store(); opts(); }); on('#ghost', () => { save.ghost = !save.ghost; if (save.ghost && !W.L.boss) ghost ||= loadGhost(W.L.id); store(); opts(); }); on('#flame', () => { const F = flames(); save.flame = F[(F.indexOf(flame()) + 1) % F.length].n; store(); dress(); sfx({ t: 'ember' }); $('#flame').textContent = t('Fiamma: {0}', t(flame().n)); }); on('#back', toTitle); for (const b of document.querySelectorAll('.mute')) b.addEventListener('click', mute);
-  view.buildMap(0); dress(); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; state = 'title'; show('title'); $('#start').focus({ preventScroll: true });
+  const on = (q, f) => $(q).addEventListener('click', f); on('#start', start); on('#lang', () => { save.lang = getLang() === 'it' ? 'en' : 'it'; language(save.lang); store(); }); on('#next', nextPanel); on('#skip', () => storyEnd()); on('#go', () => enter(sel)); on('#resume', () => pause(false)); on('#again', () => enter(li)); on('#tomap', () => { duck(false); toMap(li); }); on('#rgo', () => { duck(false); toMap(); }); on('#rre', () => enter(li)); on('#bp', () => pause(true)); on('#endmap', () => toMap(12)); on('#calm', () => { save.calm = !save.calm; W.calm = save.calm; if (save.calm) W.eased = true; store(); opts(); }); on('#gfx', () => { save.gfx = GFX[(GFX.indexOf(save.gfx) + 1) % 3]; view.quality(save.gfx); store(); opts(); }); on('#ghost', () => { save.ghost = !save.ghost; if (save.ghost && !W.L.boss) ghost ||= loadGhost(W.L.id); store(); opts(); }); on('#flame', () => { const F = flames(); save.flame = F[(F.indexOf(flame()) + 1) % F.length].n; store(); dress(); sfx({ t: 'ember' }); $('#flame').textContent = t('Fiamma: {0}', t(flame().n)); }); on('#back', toTitle); for (const b of document.querySelectorAll('.mute')) b.addEventListener('click', mute);
+  if (GFX.includes(save.gfx)) view.mode = save.gfx; else save.gfx = 'auto'; view.resize(); view.buildMap(0); dress(); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; state = 'title'; show('title'); $('#start').focus({ preventScroll: true });
   // appigli per i test automatici (tools/shots.cjs)
   globalThis.favilla = { get W() { return W; }, get state() { return state; }, view, save, tick, enter, toMap, step, bot: f => { bot = f; }, miss, language, play, manual() { loopOn = false; }, results };
   if (loopOn) requestAnimationFrame(n => { last = n; loop(n); });
