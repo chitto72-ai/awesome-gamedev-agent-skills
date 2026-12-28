@@ -85,7 +85,7 @@ You are Favilla, a spark from the last lamp still burning. You can't beat a tire
 - Gamepad: stick, A to jump, X to dash
 - Touch: stick on the left, buttons on the right. Turn your phone sideways
 
-Your progress is saved in your browser. The first load is about 10 MB.
+Your progress is saved in your browser. The first load is about 13 MB.
 
 **I'd love your feedback.** Where did you get stuck? Which stage was your favourite? Tell me in the comments, with your device if it ran slowly.
 

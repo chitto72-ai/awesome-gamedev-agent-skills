@@ -6,7 +6,7 @@ const [dir, ...want] = process.argv.slice(2); fs.mkdirSync(dir, { recursive: tru
   const mob = want.includes('mobile'), p = await b.newPage({ viewport: mob ? { width: 844, height: 390 } : want.includes('grande') ? { width: 1920, height: 1080 } : { width: 1280, height: 720 }, hasTouch: mob, isMobile: mob });
   p.on('pageerror', e => console.log('ERRORE', e.message)); p.on('console', m => /error|warn/i.test(m.type()) && !/ERR_|Failed to load|GPU stall|GL Driver|useProgram/.test(m.text()) && console.log(m.type(), m.text().slice(0, 600)));
   await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?test'); await p.waitForFunction(() => globalThis.favilla, null, { timeout: 60000 }); await p.evaluate(() => { favilla.view.auto = false; });
-  const shot = async n => { await p.screenshot({ path: `${dir}/${n}.png` }); console.log(n, await p.evaluate(() => JSON.stringify({ st: favilla.state, tri: favilla.view.info?.triangles }))); };
+  const shot = async n => { await p.screenshot({ path: `${dir}/${n}.png`, timeout: 120000 }); console.log(n, await p.evaluate(() => JSON.stringify({ st: favilla.state, tri: favilla.view.info?.triangles }))); };
   const pronto = async () => { await p.waitForTimeout(500); await p.waitForFunction(() => !document.querySelector('#wipe').classList.contains('on'), null, { timeout: 60000 }); await p.waitForTimeout(450); };
   const run = (n, dt = 1 / 30) => p.evaluate(([n, dt]) => { for (let i = 0; i < n; i++) favilla.tick(dt); }, [n, dt]);
   for (const s of want) {
