@@ -71,10 +71,10 @@ You are Favilla, a spark from the last lamp still burning. You can't beat a tire
 
 **What's inside**
 
-- 13 stages in three acts: floating meadows, a candy land, a deep sea, a clock tower, frozen peaks, a star forge, the Moon
-- 3 big bosses you soothe instead of defeating
-- Double jump, Flame Dash, glide, wall jump, and a new idea in every stage
-- 30 hidden dreams that unlock new flame colours
+- 17 stages in four acts: floating meadows, a candy land, a deep sea, a clock tower, frozen peaks, a star forge, the Moon, a singing cave
+- 4 big bosses you soothe instead of defeating
+- Double jump, Flame Dash, glide, wall jump, swinging vines, a baby whale to ride, and a new idea in every stage
+- 39 hidden dreams that unlock new flame colours
 - Grades, note chains, and a ghost of your best run to race
 - Gentle mode: no damage, just the story
 - English and Italian
@@ -101,7 +101,7 @@ Altrove vive sul dorso di Nonna Balena, che vola solo finché canta. Re Sbadigli
 
 Tu sei Favilla, una scintilla dell'ultimo lampione ancora acceso. Un Re così stanco non si può sconfiggere. Forse, però, si può addormentare.
 
-Tredici tappe, tre boss, trenta sogni nascosti e una modalità serena per chi vuole solo la storia. Gioco completo in italiano: la lingua si cambia dal titolo.
+Diciassette tappe, quattro boss, trentanove sogni nascosti e una modalità serena per chi vuole solo la storia. Gioco completo in italiano: la lingua si cambia dal titolo.
 
 ## Post per farlo conoscere
 

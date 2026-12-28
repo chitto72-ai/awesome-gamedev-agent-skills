@@ -244,16 +244,17 @@ def mezzanotte(empty, cone):
     for i in range(12): a = i / 12 * TAU; c.bm(cone(.13, .01, .85 if i % 3 else 1.5, 6), loc=(3.35 * math.sin(a), 1.6, 8.9 + 3.35 * math.cos(a)), rot=(0, a, 0), col='#ffd98a', col2='#ffffff', em=.6)
     c.build(ao=0)
 
+def isle(m, x, y, z, rx, a, b, c, d, seed):
+    N, K = 36, 9; v, f = [], []
+    for j in range(K):
+        t = j / (K - 1); q = rx * (1 - t) ** .7 + .08
+        for i in range(N): an = i / N * TAU; p = (q * math.cos(an), q * math.sin(an), -.5 - t * rx * 1.25); w = 1 + .4 * nz(p, .8, seed); v.append((x + p[0] * w, y + p[1] * w, z + p[2] + .3 * nz(p, 1.1, seed)))
+    for j in range(K - 1):
+        for i in range(N): u, w = j * N + i, j * N + (i + 1) % N; f.append((u, u + N, w + N, w))
+    f.append(tuple(range(N))); m.raw(v, f, c, col2=d, var=.35)
+    m.lathe([(.01, .42), (.5, .38), (.86, .2), (1.0, -.05), (1.03, -.35), (.94, -.75), (.7, -.8)], (x, y, z), a, col2=b, seg=48, scale=(rx, rx, 1), bump=.2, bf=.9, var=.3)
+
 def maps(puffs):
-    def isle(m, x, y, z, rx, a, b, c, d, seed):
-        N, K = 36, 9; v, f = [], []
-        for j in range(K):
-            t = j / (K - 1); q = rx * (1 - t) ** .7 + .08
-            for i in range(N): an = i / N * TAU; p = (q * math.cos(an), q * math.sin(an), -.5 - t * rx * 1.25); w = 1 + .4 * nz(p, .8, seed); v.append((x + p[0] * w, y + p[1] * w, z + p[2] + .3 * nz(p, 1.1, seed)))
-        for j in range(K - 1):
-            for i in range(N): u, w = j * N + i, j * N + (i + 1) % N; f.append((u, u + N, w + N, w))
-        f.append(tuple(range(N))); m.raw(v, f, c, col2=d, var=.35)
-        m.lathe([(.01, .42), (.5, .38), (.86, .2), (1.0, -.05), (1.03, -.35), (.94, -.75), (.7, -.8)], (x, y, z), a, col2=b, seg=48, scale=(rx, rx, 1), bump=.2, bf=.9, var=.3)
     m = Model('sogno_isole')
     isle(m, -9.5, -.6, 1.2, 2.9, '#ff9ac0', '#fff4f8', '#5a2614', '#c87a4a', 1); isle(m, -3.4, -.9, 3.2, 2.7, '#ffd88a', '#fff6d0', '#1f6a90', '#5ad0d8', 2); isle(m, 3.0, -.7, 2.2, 2.8, '#b87a4a', '#ffd890', '#4a2a5a', '#9a6a9a', 3); isle(m, 9.4, -.4, 4.2, 2.7, '#c23a4a', '#ff9a7a', '#4a1f3a', '#c8781a', 4)
     for (x0, y0, z0), (x1, y1, z1) in (((-9.5, -.6, 1.2), (-3.4, -.9, 3.2)), ((-3.4, -.9, 3.2), (3.0, -.7, 2.2)), ((3.0, -.7, 2.2), (9.4, -.4, 4.2))):

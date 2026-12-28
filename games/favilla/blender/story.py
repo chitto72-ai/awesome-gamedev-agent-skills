@@ -137,6 +137,47 @@ if n == 11:  # copertina: il centro 5:4 resta leggibile, il titolo va in alto
     for i in range(46): t = R.random(); put('ember' if i % 2 else 'star', (-.6 - 3.6 * t + R.gauss(0, .35), -3.8 + 1.5 * t, -.1 - .35 * t + R.gauss(0, .3)), R.uniform(.05, .17), (0, R.random() * 6, 0))
     put('moonlamp', (-8.2, 26, 9.6), 2.6, (0, -.3, 0)); clouds(38, (-32, 32), (3, 50), (-12.5, -8.6), 1.8, 4); clouds(9, (-34, 34), (26, 50), (5, 20), 1.4, 3.2); stars(90, (-60, 60), (58, 66), (12, 44), .5)
     light('SUN', (-24, -26, 18), '#ffe0c0', 3.0); light('POINT', (-.6, -6.6, 2.6), '#ffc060', 170, .4); light('AREA', (9, 0, 6), '#ff8ad8', 900, 5, (0, -4, 0)); cam((-.2, -14.5, .4), (.1, 2, 1.75), 34)
+def radura(col, col2, c=(0, 0, -6.05), sc=(12, 9, 6), bump=.12):
+    m = Model('suolo'); b = bmesh.new(); bmesh.ops.create_uvsphere(b, u_segments=120, v_segments=60, radius=1); m.bm(b, loc=c, scale=sc, col=col, col2=col2, bump=bump, bf=.7, var=.4); o = m.build(ao=0); stage.objects.link(o)
+def occhi_eco(c, a):
+    for k in ('eco_lidL', 'eco_lidR'): c[k].rotation_euler.x = a - .9
+if n == 12:  # la voce che risponde da sotto le nuvole
+    sky([(0, '#ffd27a'), (1, '#10124e'), (.26, '#ff9a8a'), (.42, '#b05ab8'), (.62, '#4a3aa8'), (.8, '#201c78')], .8)
+    p = put('balena', (-2, 26, 7.5), .72, (0, -.1, .34)); root = p['balena']
+    for k, l, s in island_deco(): q = put(k, l, s, (0, 0, R.random() * .8)); q[k].parent = root
+    for i in range(13): t = i / 12; put('note', (-9.5 + 11 * t + math.sin(t * 9) * 1.0, 10 - 3 * t, 6.5 - 9.5 * t), 1.5, (0, R.uniform(-.3, .3), .2))
+    for i in range(12): t = i / 11; q = put('note', (3.2 + 5.4 * t, 3.5 - 2.5 * t, -4.6 + 5.6 * t + math.sin(t * 8) * .55), 1.1 + .2 * t, (0, R.uniform(-.6, .6), 0)); q['note'].data = q['note'].data.copy(); mt = bpy.data.materials.new('eco'); mt.use_nodes = True; bs = mt.node_tree.nodes['Principled BSDF']; bs.inputs['Base Color'].default_value = (.12, .8, .8, 1); bs.inputs['Emission Color'].default_value = (.15, .9, .9, 1); bs.inputs['Emission Strength'].default_value = 1.1; q['note'].data.materials.clear(); q['note'].data.materials.append(mt)
+    clouds(50, (-34, 34), (3, 56), (-10.5, -7), 1.9, 4.2); put('cloud_a', (-6.2, -3.4, -4.3), 1.0); h = put('hero', (-5.4, -4.2, -1.95), 1.35, (0, 0, .75)); h['hero_handR'].location = Vector((.3, -.24, .86)); h['hero_head'].rotation_euler = (.12, .16, 0); stars(120, (-60, 60), (58, 66), (8, 44), .5)
+    light('POINT', (3.4, 3, -3.2), '#5affea', 900, 1.0); light('SUN', (-22, -26, 18), '#ffd8b8', 2.4); light('AREA', (18, 20, 20), '#c08aff', 3600, 8, (0, 20, 6)); cam((.5, -17, 1.6), (.4, 8, 1.7), 32)
+if n == 13:  # il tuffo oltre il bordo del cielo
+    sky([(0, '#fff2a0'), (1, '#1a4a9a'), (.3, '#a8e8a0'), (.5, '#4ab0b0'), (.75, '#2a78b0')], .75)
+    p = put('balena', (-9, 20, 7.5), .62, (.1, .12, .5)); root = p['balena']
+    for k, l, s in island_deco(): q = put(k, l, s, (0, 0, R.random() * .8)); q[k].parent = root
+    h = put('hero', (.3, -3.2, .5), 1.5, (.95, .35, .5)); h['hero_handL'].location = Vector((-.5, -.1, .78)); h['hero_handR'].location = Vector((.5, -.1, .78)); h['hero_footL'].location = Vector((-.14, .1, .0)); h['hero_footR'].location = Vector((.14, -.14, .1))
+    for i in range(60): t = R.random(); put('ember' if i % 2 else 'star', (.2 - 2.6 * t + R.gauss(0, .3), -3 + 2 * t, .9 + 4.4 * t + R.gauss(0, .3)), R.uniform(.04, .15), (0, R.random() * 6, 0))
+    for x, y, z, s, k in ((-9, 8, -7, 1.9, 'radice_a'), (8.5, 7, -7.4, 2.1, 'radice_b'), (3.4, 13, -8.6, 2.2, 'radice_a'), (-3.5, 15, -9, 2.3, 'radice_b'), (13, 14, -6.5, 2.4, 'radice_a')): put(k, (x, y, z), s, (0, 0, R.uniform(-.4, .4)))
+    for x, y, z, s in ((-5.5, 4, -5.2, 1.2), (5.4, 4, -5.4, 1.3), (-8, 3, -5, 1.0)): put('fiorone', (x, y, z), s, (-.2, 0, R.random()))
+    clouds(16, (-24, 24), (8, 40), (-3, 4), 1.2, 2.8); clouds(14, (-26, 26), (16, 44), (-10, -7), 1.8, 3.4)
+    light('SUN', (-18, -26, 20), '#fff0c8', 2.7); light('AREA', (0, 4, -9), '#e8ff8a', 2200, 9, (0, 2, 2)); light('POINT', (.2, -4.8, 2.2), '#ffb860', 120, .3); cam((.6, -12.5, 1.6), (.2, 2, .7), 32)
+if n == 14:  # cantiamo insieme
+    sky([(0, '#3ab0b0'), (1, '#030a28'), (.34, '#1a5a90'), (.56, '#0f3068'), (.8, '#071444')], .6); radura('#14406e', '#3aa0a8')
+    q = put('eco', (1.8, 6.6, -1.6), .9, (0, 0, -.16)); occhi_eco(q, .12); q['eco_mouth'].scale = (1.1, 1, 1.0)
+    h = put('hero', (-3.0, -1.6, -.2), 1.35, (0, 0, .95)); h['hero_handR'].location = Vector((.36, -.2, .66)); h['hero_handL'].location = Vector((-.3, -.3, .5)); h['hero_head'].rotation_euler = (-.2, 0, 0)
+    for k, x, y, s in (('fungo_lume', -6.4, 1.5, 1.5), ('stalagmite_a', -8.4, 5, 1.7), ('stalagmite_a', 8.6, 3.4, 1.7), ('fungo_lume', 6.6, .4, 1.4), ('crystal', -5.0, 3.6, 1.0), ('stalagmite_b', 7.0, -1.2, .9), ('fungo_lume', -4.8, -1.8, .8)): put(k, (x, y, -6.1 + 6 * math.sqrt(max(.01, 1 - (x / 12) ** 2 - (y / 9) ** 2))), s, (0, 0, R.random()))
+    for i in range(16): t = i / 15; put('note', (-2.6 + 5.4 * t, -1.8 + 3.2 * t, 2.2 + 1.8 * math.sin(t * 3.1) + .3 * math.sin(t * 14)), .8, (0, R.uniform(-.4, .4), 0))
+    for i in range(60): put('star', (R.uniform(-9, 9), R.uniform(-1, 9), R.uniform(0, 8)), R.uniform(.03, .11), (0, R.random() * 6, 0))
+    stars(110, (-50, 50), (50, 60), (-4, 40), .4); light('POINT', (-2.6, -2.9, 1.7), '#ffb050', 240, .4); light('AREA', (-10, -10, 11), '#a8f0ff', 1500, 6, (1, 4, 2)); light('AREA', (12, 14, 14), '#8a8aff', 2800, 6, (1, 6, 3)); light('AREA', (4, -6, 9), '#ffd8c0', 700, 4, (2, 5, 3)); cam((-1.0, -14.5, 1.9), (.5, 1, 2.35), 33)
+if n == 15:  # l'abbraccio delle balene, all'alba
+    sky([(0, '#fff0a8'), (1, '#4a78e0'), (.3, '#ffb8a0'), (.5, '#ff9ac0'), (.75, '#8a90f0')], .85)
+    p = put('balena', (4.6, 15, -2.4), .8, (0, -.04, .3)); root = p['balena']
+    for k, l, s in island_deco(): q = put(k, l, s, (0, 0, R.random() * .8)); q[k].parent = root
+    b = put('balenotto', (-7.6, 5.4, 1.5), 1.05, (0, -.14, -.2)); b['balenotto_tail'].rotation_euler.y = .25
+    h = put('hero', (-7.5, 5.0, 1.75), 1.15, (0, 0, .5)); h['hero_handL'].location = Vector((-.46, -.1, .85)); h['hero_handR'].location = Vector((.46, -.1, .85))
+    e = put('eco', (8.2, 3.0, -4.6), .46, (0, 0, -.25)); occhi_eco(e, .1)
+    for j, (c, z0) in enumerate(((None, 5.0), ('eco', 4.0))):
+        for i in range(12): t = i / 11; q = put('note', (-9 + 18 * t + j * 1.0, 6, z0 + 1.0 * math.sin(t * 8 - j * .9)), 1.0, (0, R.uniform(-.3, .3), .1))
+    clouds(44, (-34, 34), (6, 52), (-15, -9.5), 1.8, 4); clouds(8, (-34, 34), (28, 50), (6, 20), 1.4, 3)
+    light('SUN', (-24, -26, 18), '#ffe4c0', 2.8); light('AREA', (18, 24, 16), '#ff9ac8', 3200, 8, (0, 10, 0)); light('POINT', (-6.6, 3, 4.2), '#ffc060', 160, .4); cam((-.6, -17, 1.6), (.2, 8, .9), 32)
 bpy.ops.preferences.addon_enable(module='cycles'); S.render.engine = 'CYCLES'; S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.max_bounces = 5
-S.render.resolution_x, S.render.resolution_y = 1920, 1080; S.view_settings.view_transform = 'Standard'; S.view_settings.look = 'None'; S.render.threads_mode = 'FIXED'; S.render.threads = 4
+S.render.resolution_x, S.render.resolution_y = 1920, 1080; S.render.resolution_percentage = int(os.environ.get('SCALA', 100)); S.view_settings.view_transform = 'Standard'; S.view_settings.look = 'None'; S.render.threads_mode = 'FIXED'; S.render.threads = 4
 S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 84; S.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)

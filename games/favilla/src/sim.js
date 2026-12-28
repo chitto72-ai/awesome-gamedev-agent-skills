@@ -12,10 +12,24 @@ export const P = {
 const NEVER = -1e9;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const moverAt = (m, t) => {
+  if (m.via) return viaAt(m, m.s);
   if (m.R) { const a = (t / m.period + m.phase) * Math.PI * 2; return [m.cx + Math.cos(a) * m.R - m.w / 2, m.cy + Math.sin(a) * m.R]; }
   const k = 0.5 - 0.5 * Math.cos((t / m.period + m.phase) * Math.PI * 2);
   return [m.x0 + m.dx * k, m.y0 + m.dy * k];
 };
+
+// percorso morbido (Catmull-Rom) campionato a passo costante: lo segue il balenotto
+const viaDi = pts => {
+  const out = [], raw = []; let len = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]]; for (let k = 0; k < 40; k++) { const t = k / 40; raw.push([0, 1].map(q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3))); } }
+  raw.push(pts[pts.length - 1]); out.push(raw[0]);
+  for (let i = 1; i < raw.length; i++) { const a = raw[i - 1], b = raw[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let k = Math.ceil(len / VIA) * VIA; if (k === len) k += VIA; for (; k <= len + l; k += VIA) { const f = (k - len) / l; out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); } len += l; }
+  return out;
+};
+const VIA = 0.25;
+const viaAt = (m, s) => { const q = clamp(s / VIA, 0, m.via.length - 1.001), i = Math.floor(q), f = q - i, a = m.via[i], b = m.via[i + 1]; return [a[0] + (b[0] - a[0]) * f - m.w / 2, a[1] + (b[1] - a[1]) * f]; };
+// liana: un pendolo che non perde mai il tempo. Ritorna la punta e la sua velocità
+export const vineAt = (v, t) => { const o = Math.PI * 2 / v.period, f = o * t + v.phase * Math.PI * 2, q = v.amp * Math.sin(f), dq = v.amp * o * Math.cos(f); return [v.x + v.len * Math.sin(q), v.y - v.len * Math.cos(q), v.len * dq * Math.cos(q), v.len * dq * Math.sin(q), q]; };
 
 // blocchi a tempo: due gruppi che si danno il cambio, con un attimo in cui ci sono entrambi
 export const BLINK = 3.2;
@@ -47,6 +61,9 @@ export function makeWorld(L, powers) {
     cannons: (L.a || []).map(([x, y, dx, dy]) => ({ x, y, dx, dy, t: 0 })),
     movers: [...(L.m || []).map(([x, wd, y, dx, dy, period, phase = 0]) => ({ x0: x, y0: y, w: wd, dx, dy, period, phase, x, top: y, px: x, py: y })),
       ...(L.r || []).flatMap(([cx, cy, R, n, period, wd = 2.4]) => Array.from({ length: n }, (_, i) => { const m = { cx, cy, R, period, phase: i / n, w: wd }; [m.x, m.top] = moverAt(m, 0); m.px = m.x; m.py = m.top; return m; }))],
+    vines: (L.l || []).map(([x, y, len, amp = 0.8, period = 3, phase = 0]) => ({ x, y, len, amp, period, phase, t: 0 })),
+    bells: (L.z || []).map(([x, y, g, T = 6]) => ({ x, y, g, T: Math.round(T * 60), t: 0 })),
+    bridges: (L.u || []).map(([x, wd, t, g]) => ({ ...box(x, wd, t, 0.3), g, on: false, k: 0 })),
     crumbles: (L.c || []).map(([x, wd, t]) => ({ ...box(x, wd, t, 0.4), t: 0, gone: 0 })),
     springs: (L.s || []).map(([x, y, v = 27]) => ({ x, y, v, t: 0 })),
     enemies: (L.e || []).map(([type, x, y, range = 2, sp]) => ({ type, x0: x, y0: y, x, y, range, sp: sp || (type === 'riccio' ? 2.1 : 1.5), dir: -1, alive: true, ph: x * 0.7 })),
@@ -59,13 +76,14 @@ export function makeWorld(L, powers) {
     goal: L.goal ? { x: L.goal[0], y: L.goal[1] } : null, boss: null,
     p: null, spawn: [...L.start],
   };
+  if (L.ride) { const { v, w: wd, path } = L.ride, via = viaDi(path), m = { via, v, w: wd, s: 0, go: false }; [m.x, m.top] = viaAt(m, 0); m.px = m.x; m.py = m.top; w.movers.push(m); w.calf = w.movers.length - 1; }
   w.p = newPlayer(w.spawn);
   if (L.boss) w.boss = newBoss(L.boss === true ? 're' : L.boss);
   return w;
 }
 function newPlayer([x, y]) {
   return { x, y, vx: 0, vy: 0, face: 1, ground: true, lastG: 0, lastP: NEVER, jumps: 1, dash: 0, dashCd: 0, canDash: 1, glide: false,
-    hp: 3, inv: 0, dead: 0, ride: null, held: false, dashHeld: false, wind: false, jumping: false, water: false, wall: 0, wallT: NEVER, lock: 0, can: null, canT: 0, fly: 0 };
+    hp: 3, inv: 0, dead: 0, ride: null, held: false, dashHeld: false, wind: false, jumping: false, water: false, wall: 0, wallT: NEVER, lock: 0, vine: null, can: null, canT: 0, fly: 0 };
 }
 
 const over = (p, b, bot = b.bot, top = b.top) => p.x + P.hw > b.x && p.x - P.hw < b.r && p.y < top && p.y + P.h > bot;
@@ -89,11 +107,13 @@ function kill(w, e, held, stomp) {
 export function step(w, inp) {
   w.tick++; w.time += DT;
   const p = w.p, t = w.time;
-  for (const m of w.movers) { m.px = m.x; m.py = m.top; [m.x, m.top] = moverAt(m, t); }
+  for (const m of w.movers) { m.px = m.x; m.py = m.top; if (m.via) { if (p.ride === m) m.go = true; if (m.go && !p.dead && p.x > m.x - 9 && m.s < (m.via.length - 1.01) * VIA) m.s += m.v * DT; } [m.x, m.top] = moverAt(m, t); }
   for (const c of w.crumbles) {
     if (c.gone > 0) { if (--c.gone === 0) c.t = 0; } else if (c.t > 0 && ++c.t > 32) { c.gone = 170; c.t = 0; w.ev.push({ t: 'crumble', x: c.x + c.w / 2, y: c.top }); }
   }
   for (const b of w.blinks) b.on = blinkAt(b, t) < 0.56;
+  for (const v of w.vines) if (v.t > 0) v.t--;
+  if (w.bells.length) { for (const b of w.bells) if (b.t > 0 && --b.t === 0) w.ev.push({ t: 'unlit', x: b.x, y: b.y }); for (const u of w.bridges) { u.k = 0; for (const b of w.bells) if (b.g === u.g) u.k = Math.max(u.k, b.t); u.on = u.k > 0; } }
   for (const c of w.cannons) if (c.t > 0) c.t--;
   if (w.front !== null && !w.done && !p.dead) { w.front = Math.max(w.front + w.L.chase.v * DT, p.x - w.L.chase.max); if (p.x < w.front) hurt(w, p.x, true); }
   for (const s of w.springs) if (s.t > 0) s.t--;
@@ -110,7 +130,7 @@ export function step(w, inp) {
   if (w.boss) BOSSES[w.boss.kind](w);
 
   if (p.dead > 0) {
-    if (--p.dead === 0) { const f = p.face; w.p = newPlayer(w.spawn); w.p.face = f; w.p.inv = 60; if (w.front !== null) w.front = w.spawn[0] - 18; w.ev.push({ t: 'respawn', x: w.p.x, y: w.p.y }); if (w.boss) bossRetry(w); }
+    if (--p.dead === 0) { const f = p.face; w.p = newPlayer(w.spawn); w.p.face = f; w.p.inv = 60; if (w.L.ride) calfTo(w, w.spawn); if (w.front !== null) w.front = w.spawn[0] - 18; w.ev.push({ t: 'respawn', x: w.p.x, y: w.p.y }); if (w.boss) bossRetry(w); }
     return;
   }
   if (w.done) inp = { x: 0, jump: false, dash: false };
@@ -124,6 +144,11 @@ export function step(w, inp) {
   if (p.dashCd > 0) p.dashCd--;
   if (p.ride) { p.x += p.ride.x - p.ride.px; p.y = p.ride.top; }
 
+  // --- liana: ti ci aggrappi al volo, salti e ti porti via lo slancio
+  if (p.vine) {
+    const v = p.vine, [x, y, vx, vy] = vineAt(v, t); p.x = x; p.y = y - 0.95; p.vx = vx; p.vy = vy; p.ground = false; p.ride = null; p.jumps = 1; p.canDash = w.md; p.dashCd = 0;
+    if (jp || dp || p.y < w.L.kill) { p.vine = null; v.t = 36; p.lastP = NEVER; p.vx = clamp(vx * 1.25 + inp.x * 3.4, -14, 14); p.vy = jp ? 14.2 + clamp(vy, 0, 7) * 0.8 : 0; p.jumping = false; w.ev.push({ t: 'lascia', x, y }); if (!dp) { interact(w, inp, t); return; } } else { interact(w, inp, t); return; }
+  }
   // --- soffione: ti risucchia, prende fiato, ti spara
   if (p.can) {
     p.x = p.can.x; p.y = p.can.y - 0.5; p.vx = p.vy = 0; p.ground = false; p.ride = null;
@@ -206,19 +231,25 @@ export function step(w, inp) {
   if (p.vy <= 0 && !p.dash) {
     const on = (b, prevTop) => p.x + P.hw > b.x && p.x - P.hw < (b.r ?? b.x + b.w) && py >= prevTop - 0.12 && p.y <= b.top;
     for (const b of w.ones) if (on(b, b.top)) land(b.top);
-    for (const b of w.blinks) if (b.on && on(b, b.top)) land(b.top);
+    for (const b of w.blinks) if (b.on && on(b, b.top)) land(b.top); for (const b of w.bridges) if (b.on && on(b, b.top)) land(b.top);
     for (const c of w.crumbles) if (!c.gone && on(c, c.top)) land(c.top, c);
     for (const m of w.movers) if (on(m, Math.max(m.py, m.top))) land(m.top, m);
-  } else if (p.dash) for (const m of [...w.ones, ...w.movers, ...w.crumbles, ...w.blinks]) if (!m.gone && m.on !== false && Math.abs(p.y - m.top) < 0.05 && p.x + P.hw > m.x && p.x - P.hw < (m.r ?? m.x + m.w)) land(m.top, m);
+  } else if (p.dash) for (const m of [...w.ones, ...w.movers, ...w.crumbles, ...w.blinks, ...w.bridges]) if (!m.gone && m.on !== false && Math.abs(p.y - m.top) < 0.05 && p.x + P.hw > m.x && p.x - P.hw < (m.r ?? m.x + m.w)) land(m.top, m);
   if (p.ground) { p.lastG = w.tick; p.jumps = 1; p.canDash = w.md; p.fly = 0; if (!was) w.ev.push({ t: 'land', x: p.x, y: p.y, v: -vy0 }); }
 
-  // --- interazioni
+  interact(w, inp, t);
+}
+// tutto ciò che si tocca
+function interact(w, inp, t) {
+  const p = w.p;
   const cx = p.x, cy = p.y + 0.5, near = (o, r) => (o.x - cx) ** 2 + (o.y - cy) ** 2 < r * r;
   for (const s of w.springs) if (p.vy <= 0.1 && Math.abs(p.x - s.x) < 0.95 && p.y < s.y + 0.85 && p.y > s.y - 0.2) {
     p.vy = s.v; p.y = s.y + 0.85; p.ground = false; p.lastG = NEVER; p.jumps = 1; p.canDash = w.md; p.jumping = false; p.dash = 0; p.fly = 0; s.t = 24; w.ev.push({ t: 'spring', x: s.x, y: s.y + 0.8 });
   }
   for (const e of w.embers) if (!e.t && near(e, 0.95) && (p.canDash < w.md || p.jumps < 1)) { e.t = 150; p.canDash = w.md; p.dashCd = 0; p.jumps = 1; bump(w); w.ev.push({ t: 'ember', x: e.x, y: e.y }); }
   for (const c of w.cannons) if (!c.t && near(c, 0.95)) { p.can = c; p.canT = 24; p.fly = 0; p.dash = 0; c.t = 999; w.ev.push({ t: 'load', x: c.x, y: c.y }); }
+  if (!p.vine && !p.ground && !p.can) for (const v of w.vines) if (!v.t) { const [x, y] = vineAt(v, t); if ((x - cx) ** 2 + (y - cy) ** 2 < 1.1) { p.vine = v; p.dash = 0; p.fly = 0; p.glide = false; bump(w); w.ev.push({ t: 'liana', x, y }); break; } }
+  for (const b of w.bells) if (b.t < b.T - 30 && near(b, 1.05)) { if (!b.t) bump(w); b.t = b.T; w.ev.push({ t: 'lume', x: b.x, y: b.y }); }
   for (const j of w.jets) if (Math.abs(j.x - p.x) < 0.62 && p.y < j.y + j.h && p.y + P.h > j.y && jetAt(j, t) === 2) hurt(w, j.x, false);
   for (const n of w.notes) if (!n.got && near(n, 0.95)) { n.got = true; w.notesGot++; bump(w); w.ev.push({ t: 'note', x: n.x, y: n.y }); }
   w.stars.forEach((s, i) => { if (!s.got && near(s, 1)) { s.got = true; bump(w, 5); w.ev.push({ t: 'star', x: s.x, y: s.y, i }); } });
@@ -232,6 +263,7 @@ export function step(w, inp) {
   if (w.goal && !w.done && Math.abs(w.goal.x - p.x) < 1.2 && Math.abs(w.goal.y - p.y) < 2) { w.done = true; w.ev.push({ t: 'goal', x: w.goal.x, y: w.goal.y }); }
   if (p.y < (w.L.fall ? w.spawn[1] - w.L.fall : w.L.kill)) hurt(w, p.x, true);
 }
+const calfTo = (w, [x, y]) => { const m = w.movers[w.calf]; let best = 1e9; m.via.forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - y); if (d < best) { best = d; m.s = i * VIA; } }); m.go = false; [m.x, m.top] = viaAt(m, m.s); m.px = m.x; m.py = m.top; };
 function hitX(p, b) {
   if (p.x < (b.x + b.r) / 2) p.x = b.x - P.hw - 1e-4; else p.x = b.r + P.hw + 1e-4;
   p.vx = 0; p.fly = 0; if (p.dash) p.dash = 1;
@@ -245,8 +277,8 @@ const VERSES = [
   [[-10, 1], [-7.5, 5.5], [-3, 8.4], [0, 1], [3, 8.4], [7.5, 5.5], [10, 1], [0, 9.6]],
 ];
 const PLAN = [['slam', 'bubbles', 'slam'], ['pillows', 'slam', 'yawn', 'slam'], ['yawn', 'pillows', 'slam', 'bubbles', 'slam']];
-function newBoss(kind) { return { kind, n: kind === 'mezzanotte' ? 4 : 3, gears: [], rings: [], beam: null, cols: [], lances: [], phase: 0, state: 'intro', t: 0, i: 0, hand: { x: 0, y: 11, side: 1, hit: false }, waves: [], bubbles: [], pillows: [], notes: [], push: 0, sleep: 0, asleep: false, count: 0, seed: 7 }; }
-function bossRetry(w) { const b = w.boss; if (b.asleep) return; Object.assign(b, { state: 'intro', t: 40, i: 0, waves: [], bubbles: [], pillows: [], notes: [], gears: [], rings: [], cols: [], lances: [], beam: null, push: 0, count: 0 }); }
+function newBoss(kind) { return { kind, n: kind === 'mezzanotte' || kind === 'eco' ? 4 : 3, tr: [], echi: [], gears: [], rings: [], beam: null, cols: [], lances: [], phase: 0, state: 'intro', t: 0, i: 0, hand: { x: 0, y: 11, side: 1, hit: false }, waves: [], bubbles: [], pillows: [], notes: [], push: 0, sleep: 0, asleep: false, count: 0, seed: 7 }; }
+function bossRetry(w) { const b = w.boss; if (b.asleep) return; Object.assign(b, { state: 'intro', t: 40, i: 0, waves: [], bubbles: [], pillows: [], notes: [], gears: [], rings: [], cols: [], lances: [], beam: null, push: 0, count: 0, tr: [], echi: [] }); }
 function rnd(b) { b.seed = (b.seed * 16807) % 2147483647; return b.seed / 2147483647; }
 function stepBoss(w) {
   const b = w.boss, p = w.p, k = b.phase;
@@ -329,6 +361,11 @@ function runBoss(w, plan, acts, targets, idle) {
     idle(b, k); const p = w.p;
     for (const n of b.notes) {
       if (n.lit > 0) { n.lit--; if (!n.lit) { n.got = false; w.ev.push({ t: 'unlit', x: n.x, y: n.y }); } }
+      if (n.k === 'eco') { // la tocchi tu, poi deve toccarla anche l'eco
+        if (!n.me && Math.hypot(n.x - p.x, n.y - p.y - 0.5) < 1.15) { n.me = true; w.ev.push({ t: 'eco1', x: n.x, y: n.y }); }
+        if (n.me && !n.got && b.echi.some(e => Math.hypot(n.x - e.x, n.y - e.y - 0.5) < 1.2)) { n.got = true; bump(w, 2); w.ev.push({ t: 'eco2', x: n.x, y: n.y, gold: true }); }
+        continue;
+      }
       if (!n.got && (n.x - p.x) ** 2 + (n.y - p.y - 0.5) ** 2 < 1.35 && (n.k !== 'bell' || p.dash > 0 || p.dashCd > P.dashCd - 4 || p.vy < -2)) { n.got = true; if (n.k === 'lamp') n.lit = 600 - k * 30; if (n.k === 'bell') { if (p.dash) p.canDash = w.md; else rebound(w, p.held); } bump(w, 2); w.ev.push({ t: n.k || 'note', x: n.x, y: n.y, gold: true }); }
     }
     if (b.notes.every(n => n.got)) { clearHaz(b); b.notes = []; b.phase++; b.i = 0; w.ev.push({ t: 'verse', n: b.phase }); if (p.hp < 3) p.hp++; if (b.phase >= b.n) { b.asleep = true; b.t = 0; w.ev.push({ t: 'asleep' }); return; } go('intro'); }
@@ -354,4 +391,21 @@ function stepMezzanotte(w) {
     rings: (b, k) => { if (b.t % (100 - k * 6) === 10 && b.t < 260) { b.rings.push({ x: 0, y: 8, r: 0.5 }); w.ev.push({ t: 'ring', x: 0, y: 8 }); } return b.t > 400; },
   }, k => k === 3 ? VERSES[2].map(([x, y]) => ({ x, y, got: false })) : lamp([[[-7.5, 4.6], [0, 7], [7.5, 4.6]], [[-10.5, 1.3], [-7.5, 5], [7.5, 5], [10.5, 1.3]], [[-10.5, 1.3], [-7.5, 5.4], [0, 8.2], [7.5, 5.4], [10.5, 1.3]]][k]), (b, k) => COL(b, w.p, 170 - k * 20));
 }
-const BOSSES = { re: stepBoss, sveglia: stepSveglia, mezzanotte: stepMezzanotte };
+// L'Eco: rifà la tua strada qualche passo indietro. Se ti fermi si ferma; se torni sui tuoi passi, le finisci addosso.
+export const ECO = 74;
+function stepEco(w) {
+  const b = w.boss, p = w.p, k = b.phase, amici = k === 3 || b.asleep;
+  if (!p.dead && !b.asleep) { const q = b.tr[b.tr.length - 1]; if (!q || Math.hypot(p.x - q[0], p.y - q[1]) > 0.02) b.tr.push([p.x, p.y, p.face]); if (b.tr.length > 260) b.tr.shift(); }
+  const quanti = k >= 2 ? 2 : 1; b.echi = b.echi.slice(0, quanti);
+  for (let i = 0; i < quanti; i++) { const q = b.tr[b.tr.length - 1 - ECO * (i + 1)]; if (!q) { b.echi.length = i; break; } const e = b.echi[i] || (b.echi[i] = { x: q[0], y: q[1], l: 0 }); e.dx = q[0] - e.x; e.x = q[0]; e.y = q[1]; e.face = q[2]; e.l++;
+    if (!amici && e.l > 24 && !p.dash && Math.abs(p.x - e.x) < 0.62 && Math.abs(p.y - e.y) < 0.8) hurt(w, e.x); }
+  const due = a => a.map(([x, y]) => ({ x, y, got: false, me: false, k: 'eco' }));
+  const goccia = (b, p, ogni) => { if (b.t % ogni === 5) b.pillows.push({ x: clamp(rnd(b) < 0.55 ? p.x + (rnd(b) - 0.5) * 3 : (rnd(b) - 0.5) * 23, -11.5, 11.5), y: 15, l: 0, rot: 0 }); };
+  runBoss(w, [['gocce', 'rings'], ['lances', 'gocce', 'rings'], ['gocce', 'lances', 'rings'], []], {
+    gocce: (b, k, p) => { if (b.t < 220) goccia(b, p, 30 - k * 4); return b.t > 310; },
+    rings: (b, k) => { if (b.t % (112 - k * 10) === 10 && b.t < 280) { b.rings.push({ x: 0, y: 6, r: 0.5 }); w.ev.push({ t: 'ring', x: 0, y: 6 }); } return b.t > 410; },
+    lances: (b, k, p) => { if (b.t % (92 - k * 8) === 8 && b.t < 300) { const y = p.y > 4.8 ? 6.3 : p.y > 2 ? 3.8 : 0.5; b.lances.push({ y, l: 0, d: b.count++ % 2 ? 1 : -1 }); w.ev.push({ t: 'warn', x: 0, y }); } return b.t > 390; },
+  }, k => k === 3 ? VERSES[2].map(([x, y]) => ({ x, y, got: false })) : due([[[-8, 4.8], [0, 7.2], [8, 4.8]], [[-10.5, 1.3], [-7.5, 5.2], [7.5, 5.2], [10.5, 1.3]], [[-10.5, 1.3], [-7.5, 5.4], [0, 8], [7.5, 5.4], [10.5, 1.3]]][k]), (b, k) => { if (k < 3) goccia(b, w.p, 120 - k * 20); });
+  if (b.phase !== k) { b.tr = []; b.echi = []; }
+}
+const BOSSES = { eco: stepEco,  re: stepBoss, sveglia: stepSveglia, mezzanotte: stepMezzanotte };

@@ -6,12 +6,14 @@ Altrove vive sul dorso di Nonna Balena, che vola finché canta. Re Sbadiglio, in
 le ha rubato la ninna nanna. Favilla, una scintilla uscita da un lampione, la rimette insieme una nota
 alla volta. Il Re non va sconfitto: va addormentato. Ma appena chiude gli occhi escono mille anni di sogni
 arretrati, e dietro i sogni aspetta Mezzanotte, il silenzio tra una nota e l'altra.
+E quando la canzone è finalmente intera, da sotto le nuvole una vocina risponde.
 
 | Atto | Tappe | Cosa c'è di nuovo |
 |---|---|---|
 | I. Altrove | Prati, Bosco, Castello, **Re Sbadiglio** | Scatto, planata, correnti |
 | II. Il Sogno del Re | Merenda, Mare, Torre delle Ore, **La Gran Sveglia** | Salto a parete, soffioni, nuoto, Tic e Tac, scalata |
 | III. Mezzanotte | Brina, Fucina, Corsa, Luna, **Mezzanotte** | Doppio scatto, ghiaccio, getti di fuoco, fuga, gravità lunare |
+| IV. La Seconda Voce | Radici, Grotta delle Voci, Balenotto, **L'Eco** | Liane, fiori-campana e ponti di luce, cavalcata, un doppio che ti segue |
 
 ## Comandi
 
@@ -23,7 +25,7 @@ arretrati, e dietro i sogni aspetta Mezzanotte, il silenzio tra una nota e l'alt
 | Pausa, audio | Esc, M | Start | Pulsante pausa |
 
 I poteri arrivano con la storia: scatto, planata, salto a parete (premi contro un muro, poi salta), doppio scatto.
-I dieci livelli nascondono 30 sogni, tre ciascuno: a 5, 9, 16, 23 e 30 si sblocca una nuova fiamma, da scegliere sulla mappa.
+I tredici livelli nascondono 39 sogni, tre ciascuno: a 5, 9, 16, 23, 30 e 39 si sblocca una nuova fiamma, da scegliere sulla mappa.
 Chi rigioca un livello corre contro il fantasma del proprio tempo migliore. Nella pausa si può spegnere,
 oppure attivare la modalità serena, senza danni. Progressi e fantasmi restano salvati nel browser.
 
@@ -49,7 +51,7 @@ BLENDER_PY=/percorso/python npm run art
 ```
 
 Dopo aver cambiato un livello, controlla che si possa ancora finire. Il numero è quello del livello, contando da 0.
-I boss sono 3, 7 e 12 e hanno il loro bot.
+I boss sono 3, 7, 12 e 16 e hanno il loro bot. La cavalcata del Balenotto (15) ha il suo: `node tools/ride.mjs 15`.
 
 ```bash
 node tools/solve.mjs 0

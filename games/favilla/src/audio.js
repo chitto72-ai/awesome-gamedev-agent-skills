@@ -22,6 +22,11 @@ const SONGS = { // tonalità, bpm, battiti per misura, accordi, stile
   void: { key: 53, bpm: 144, n: 4, minor: true, rest: true, ch: [ch(0, MI), ch(8, MA), ch(3, MA), ch(7, MA), ch(0, MI), ch(5, MI), ch(7, MA), ch(0, MI)], style: 'march', lead: [[0, 19], [1.5, 15], [3, 19], [4, 20], [5, 19], [6, 15], [8, 22], [9.5, 19], [11, 15], [12, 14], [13, 11], [14, 7], [16, 24], [17.5, 19], [19, 15], [20, 17], [21, 20], [22, 24], [24, 23], [25, 19], [26, 14], [27, 11]] },
   map2: { key: 63, bpm: 84, n: 3, ch: [ch(0, MA), ch(9, MI), ch(5, MA), ch(7, MA), ch(9, MI), ch(5, MA), ch(7, MA), ch(0, MA)], lull: true, style: 'waltz' },
   map3: { key: 57, bpm: 74, n: 3, ch: [ch(0, MA), ch(9, MI), ch(5, MA), ch(7, MA), ch(9, MI), ch(2, MI), ch(7, MA), ch(0, MA)], lull: true, style: 'glass' },
+  roots: { key: 60, bpm: 112, n: 4, ch: [ch(0, MA), ch(5, MA), ch(9, MI), ch(7, MA), ch(0, MA), ch(2, MI), ch(5, MA), ch(7, MA)], style: 'mystic', canone: 2, lead: [[0, 7], [1, 12], [2, 14], [3, 16], [4, 17], [6, 12], [8, 16], [9, 12], [10, 9], [12, 14], [14, 11], [16, 12], [17, 16], [18, 19], [20, 17], [21, 14], [22, 9], [24, 12], [25, 9], [26, 5], [28, 11], [29, 14], [30, 19]] },
+  cave: { key: 54, bpm: 88, n: 4, minor: true, canone: 1.5, ch: [ch(0, MI), ch(3, MA), ch(8, MA), ch(7, MI), ch(0, MI), ch(5, MI), ch(8, MA), ch(10, MA)], style: 'glass', lead: [[0, 12], [1, 15], [2, 19], [4, 22], [5, 19], [6, 15], [8, 20], [10, 15], [12, 14], [13, 19], [14, 10], [16, 24], [17, 19], [18, 15], [20, 17], [22, 12], [24, 15], [25, 20], [26, 24], [28, 22], [30, 17]] },
+  dawn: { key: 65, bpm: 138, n: 4, ch: [ch(0, MA), ch(7, MA), ch(9, MI), ch(5, MA), ch(0, MA), ch(4, MI), ch(5, MA), ch(7, MA)], style: 'skip', lead: [[0, 12], [1.5, 7], [2, 12], [3, 16], [4, 14], [6, 11], [8, 12], [9.5, 9], [10, 12], [11, 16], [12, 17], [14, 21], [16, 19], [17.5, 16], [18, 12], [19, 16], [20, 19], [22, 11], [24, 12], [25, 14], [26, 17], [28, 19], [29, 17], [30, 14]] },
+  echo: { key: 58, bpm: 132, n: 4, minor: true, canone: 2, ch: [ch(0, MI), ch(8, MA), ch(5, MI), ch(7, MA), ch(0, MI), ch(3, MA), ch(8, MA), ch(7, MA)], style: 'march', lead: [[0, 12], [1, 19], [4, 20], [5, 15], [8, 17], [9, 20], [12, 19], [13, 14], [16, 24], [17, 19], [20, 22], [21, 15], [24, 20], [25, 12], [28, 14], [29, 11]] },
+  map4: { key: 62, bpm: 80, n: 3, ch: [ch(0, MA), ch(0, MA), ch(5, MA), ch(7, MA), ch(9, MI), ch(5, MA), ch(7, MA), ch(0, MA)], lull: true, canone: 3, style: 'waltz' },
   end: { key: 60, bpm: 76, n: 3, ch: [ch(0, MA), ch(0, MA), ch(5, MA), ch(7, MA), ch(9, MI), ch(5, MA), ch(7, MA), ch(0, MA)], lull: true, style: 'waltz' },
 };
 export function initAudio() {
@@ -67,8 +72,8 @@ function sched() {
     if (st === 'tick') { if (!half) bass(K - 24 + c[pos % 2 ? 2 : 0], t, .22, .2); harp(K + c[[0, 1, 2, 1, 0, 2, 1, 2][nt]] + (nt > 3 ? 12 : 0), t, .07); if (nt === 0) kick(t, .22); if (nt === 4) marimba(K + 12 + c[2], t, .1); }
     if (st === 'drive') { bass(K - 24 + c[0] + (nt % 4 === 3 ? 12 : 0), t, .13, .19); if (!half) kick(t, pos % 2 ? .2 : .32); if (nt % 4 === 2) hiss(t, .1, .12, 2600, 1500, musicBus, .7); hiss(t, .025, .035, 8500, 8000, musicBus, 1, 'highpass'); harp(K + 12 + c[nt % 3], t, .045); if (S.anvil && nt === 6) { box(K + 31, t, .06); box(K + 36, t, .05); } }
     if (st === 'glass') { box(K + 12 + c[[0, 2, 1, 2, 0, 1, 2, 1][nt]] + (nt % 3 === 2 ? 12 : 0), t, half ? .035 : .055); if (nt === 0) bass(K - 12 + c[0], t, spb * S.n, .1); }
-    if (S.lead) { const loop = S.ch.length * S.n, lb = (beat / 2) % loop, pass = Math.floor(beat / 2 / loop) % 3; if (pass !== 2) for (const [q, n] of S.lead) if (q >= lb && q < lb + .5) { const at = t + (q - lb) * spb; pass ? box(K + 12 + n - (n > 12 ? 12 : 0), at, .1) : flute(K + n, at, spb * .7, .085); } }
-    if (S.lull && !half) { if (b >= melT) { const [n, d] = LULL[mel % LULL.length]; box(K + 12 + n, t, .17); if (layers > 2) flute(K + n, t, spb * d * .8, .05); mel++; melT = b + d; } }
+    if (S.lead) { const loop = S.ch.length * S.n, lb = (beat / 2) % loop, pass = Math.floor(beat / 2 / loop) % 3; if (pass !== 2) for (const [q, n] of S.lead) if (q >= lb && q < lb + .5) { const at = t + (q - lb) * spb; pass ? box(K + 12 + n - (n > 12 ? 12 : 0), at, .1) : flute(K + n, at, spb * .7, .085); if (S.canone) box(K + 12 + n, at + S.canone * spb, .055); } }
+    if (S.lull && !half) { if (b >= melT) { const [n, d] = LULL[mel % LULL.length]; box(K + 12 + n, t, .17); if (layers > 2) flute(K + n, t, spb * d * .8, .05); if (S.canone) box(K + 24 + n, t + S.canone * spb, .06); mel++; melT = b + d; } }
     nextT += spb / 2; beat++;
   }
 }
@@ -102,6 +107,9 @@ export function sfx(e, chain = 0) {
     case 'bell': [24, 28, 31].forEach((n, i) => { box(K + n, t + i * .02, .24, sfxBus); box(K + n, t + .16 + i * .02, .14, sfxBus); }); break;
     case 'lamp': [12, 19, 24].forEach((n, i) => box(K + n, t + i * .07, .24, sfxBus)); hiss(t, .4, .12, 600, 2400); break; case 'unlit': sweep('triangle', 420, 160, .4, .14); hiss(t, .3, .1, 1800, 500); break;
     case 'ring': box(K + 7, t, .3, sfxBus); sweep('triangle', 300, 90, .5, .2); break; case 'spike': sweep('sawtooth', 90, 340, .2, .14); hiss(t, .3, .3, 400, 1800); break; case 'lance': sweep('sawtooth', 1200, 300, .28, .08); hiss(t, .3, .25, 5000, 1500); break; case 'warn': box(K + 25, t, .07, sfxBus); break;
+    case 'liana': sweep('sine', 520, 340, .16, .18); hiss(t, .16, .12, 1400, 3200); break; case 'lascia': sweep('sine', 300, 880, .22, .24); hiss(t, .2, .1, 1000, 3600); break;
+    case 'lume': [12, 16, 19, 24].forEach((n, i) => { box(K + n, t + i * .08, .24, sfxBus); box(K + n + 12, t + .38 + i * .08, .07, sfxBus); }); break;
+    case 'eco1': [12, 19].forEach((n, i) => box(K + n, t + i * .08, .28, sfxBus)); break; case 'eco2': [12, 19, 24].forEach((n, i) => { box(K + n, t + i * .08, .28, sfxBus); box(K + n + 12, t + .05 + i * .08, .14, sfxBus); }); break;
     case 'ui': box(84, t, .1, sfxBus); break; case 'ok': box(79, t, .14, sfxBus); box(84, t + .07, .14, sfxBus); break;
     case 'count': box(72 + e.n, t, .12, sfxBus); break;
   }

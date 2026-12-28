@@ -4,8 +4,8 @@ import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 
-BRICK = ('castle', 'boss', 'clock', 'clockboss', 'void')
-ICING = ('candy', 'ice', 'castle')   # il bordo cola in gocce tonde
+BRICK = ('castle', 'boss', 'clock', 'clockboss', 'void', 'echo')
+ICING = ('candy', 'ice', 'castle', 'dawn')   # il bordo cola in gocce tonde
 
 def ring(w, d, n, p=5.0):
     """Superellisse: quasi un rettangolo, con gli angoli morbidi."""
@@ -63,7 +63,7 @@ def island(m, x, w, top, thick, deep, seed, theme, col=False, nuda=False):
     puffy = theme in ICING
     if puffy: drip = .34 + .26 * np.abs(np.sin(per * .30 + ph[0]))
     if theme == 'candy': drip = .34 + .62 * np.maximum(0, np.sin(per * .42 + ph[0])) ** 2 + .22 * np.maximum(0, np.sin(per * .23 + ph[1]))
-    if theme in ('boss', 'clock', 'clockboss', 'void'): drip = np.full(n, .42)
+    if theme in ('boss', 'clock', 'clockboss', 'void', 'echo'): drip = np.full(n, .42)
     if theme == 'forge': drip = .24 + .12 * np.abs(np.sin(per * .9 + ph[0]))
     if col and theme not in ('clock',): drip = drip * .8
     out = R / np.maximum(1e-6, np.linalg.norm(R, axis=1, keepdims=True))
@@ -79,7 +79,7 @@ def island(m, x, w, top, thick, deep, seed, theme, col=False, nuda=False):
 
 GOLD = '#ffcf5a'
 def plank(m, x, w, top, theme, seed):
-    KIT = {'clock': ('#8a3a2a', '#d88a4a', GOLD), 'clockboss': ('#8a3a2a', '#d88a4a', GOLD), 'void': ('#33257a', '#7a68e0', GOLD), 'night': ('#33307e', '#7a86e0', '#ffe08a'), 'ice': ('#4aa0dc', '#d8f4ff', '#ffffff'), 'moon': ('#8078c0', '#e4e0ff', '#c8f4ff'), 'forge': ('#4a3038', '#b06a4a', '#ff8a2a')}
+    KIT = {'cave': ('#1f3a7a', '#4ab8c8', '#8affe8'), 'dawn': ('#e08a8a', '#fff0d8', '#ffd86a'), 'echo': ('#1a4a80', '#5ac8d0', '#c8fff0'), 'clock': ('#8a3a2a', '#d88a4a', GOLD), 'clockboss': ('#8a3a2a', '#d88a4a', GOLD), 'void': ('#33257a', '#7a68e0', GOLD), 'night': ('#33307e', '#7a86e0', '#ffe08a'), 'ice': ('#4aa0dc', '#d8f4ff', '#ffffff'), 'moon': ('#8078c0', '#e4e0ff', '#c8f4ff'), 'forge': ('#4a3038', '#b06a4a', '#ff8a2a')}
     if theme == 'candy':  # wafer farcito
         for z, c, h in ((-.09, '#e0a05a', .16), (-.24, '#fff0e0', .16), (-.39, '#c8803a', .16)): m.box((w + (.06 if h == .16 and z == -.24 else 0), 1.8, h), (x + w / 2, 0, top + z), c, bev=.05, seg=2)
     elif theme == 'sea':  # conchiglia piatta

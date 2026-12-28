@@ -17,6 +17,10 @@ import t9 from '../build/terrain9.min.glb';
 import t10 from '../build/terrain10.min.glb';
 import t11 from '../build/terrain11.min.glb';
 import t12 from '../build/terrain12.min.glb';
+import t13 from '../build/terrain13.min.glb';
+import t14 from '../build/terrain14.min.glb';
+import t15 from '../build/terrain15.min.glb';
+import t16 from '../build/terrain16.min.glb';
 import s1 from '../build/storia1.jpg';
 import s2 from '../build/storia2.jpg';
 import s3 from '../build/storia3.jpg';
@@ -27,20 +31,24 @@ import s7 from '../build/storia7.jpg';
 import s8 from '../build/storia8.jpg';
 import s9 from '../build/storia9.jpg';
 import s10 from '../build/storia10.jpg';
+import s12 from '../build/storia12.jpg';
+import s13 from '../build/storia13.jpg';
+import s14 from '../build/storia14.jpg';
+import s15 from '../build/storia15.jpg';
 
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const FX = document.documentElement, touch = matchMedia('(pointer: coarse)').matches; let dev = touch ? 'touch' : 'keys'; FX.dataset.dev = dev;
 const setDev = d => { if (d !== dev) { dev = d; FX.dataset.dev = d; } };
 
 // ---------------------------------------------------------------- salvataggio
-const KEY = 'favilla-1'; let save = { done: 0, lv: {}, intro: false, end: false, a1: false, a2: false, calm: false, ghost: true, gfx: 'auto', flame: null, lang: null };
+const KEY = 'favilla-1'; let save = { done: 0, lv: {}, intro: false, end: false, a1: false, a2: false, a3: false, calm: false, ghost: true, gfx: 'auto', flame: null, lang: null };
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* niente memoria: si gioca lo stesso */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* idem */ } };
 const dreams = () => LEVELS.reduce((n, L) => n + (save.lv[L.id]?.dreams || []).filter(Boolean).length, 0);
 
 // il fantasma del tuo tempo migliore: una posizione ogni 4 passi
 const loadGhost = id => { try { return JSON.parse(localStorage.getItem('favilla-g-' + id)); } catch { return null; } }, saveGhost = (id, g) => { try { localStorage.setItem('favilla-g-' + id, JSON.stringify(g)); } catch { /* memoria piena: pazienza */ } };
-const FLAMES = [{ n: 'Fuoco', at: 0, c: ['#ff5a1a', '#ffd84a', '#ff9a3a'] }, { n: 'Smeraldo', at: 5, c: ['#0fae5a', '#d8ff7a', '#7affa0'] }, { n: 'Arcobaleno', at: 9, c: 'arcobaleno' }, { n: 'Zaffiro', at: 16, c: ['#1f5aff', '#9af4ff', '#6ac8ff'] }, { n: 'Rosa di sogno', at: 23, c: ['#ff2a8a', '#ffd0f0', '#ff8ad0'] }, { n: 'Luce di luna', at: 30, c: ['#a890ff', '#ffffff', '#fff4c8'] }], TOT = LEVELS.filter(L => !L.boss).length * 3;
+const FLAMES = [{ n: 'Fuoco', at: 0, c: ['#ff5a1a', '#ffd84a', '#ff9a3a'] }, { n: 'Smeraldo', at: 5, c: ['#0fae5a', '#d8ff7a', '#7affa0'] }, { n: 'Arcobaleno', at: 9, c: 'arcobaleno' }, { n: 'Zaffiro', at: 16, c: ['#1f5aff', '#9af4ff', '#6ac8ff'] }, { n: 'Rosa di sogno', at: 23, c: ['#ff2a8a', '#ffd0f0', '#ff8ad0'] }, { n: 'Luce di luna', at: 30, c: ['#a890ff', '#ffffff', '#fff4c8'] }, { n: 'Alba', at: 39, c: ['#ff6a9a', '#fff4b8', '#a8f4ff'] }], TOT = LEVELS.filter(L => !L.boss).length * 3;
 const flames = () => FLAMES.filter(f => dreams() >= f.at), flame = () => { const F = flames(); return F.find(f => f.n === save.flame) || F[F.length - 1]; }, dress = () => view.flame(flame().c);
 
 // ---------------------------------------------------------------- comandi
@@ -90,6 +98,10 @@ const TXT = {
   chase: { all: 'Mezzanotte ti insegue. Corri, e non voltarti!' },
   moon: { all: 'Quassù pesi la metà: salti altissimi e cadute lente' },
   sveglia: { all: 'Schiva ingranaggi, anelli e lancette. Poi suona le campane: scatto o salto in testa' },
+  vine: { all: 'Salta verso il fiore della liana e ti ci aggrappi. Salta ancora quando sale: ti porti via lo slancio' },
+  bell: { all: 'Tocca un fiore-campana: accende i ponti di luce. Ma solo per poco!' },
+  ride: { all: 'Salta in groppa al Balenotto: ti aspetta, poi vola' },
+  eco: { all: 'L’Eco rifà la tua strada un attimo dopo. Tocca una nota, poi fai passare lei' },
   mezzanotte: { all: 'Le ombre si annunciano prima di colpire. Accendi tutti i lumi insieme!' },
 };
 const say = k => { const o = TXT[k]; if (!o) return; const h = $('#hint'); h.textContent = t(o[dev] || o.all); h.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => h.classList.remove('on'), 5200); };
@@ -108,12 +120,13 @@ function command(c, e) {
 const mute = () => { const m = toggleMute(); for (const b of document.querySelectorAll('.mute')) { b.setAttribute('aria-pressed', m); b.textContent = t(m ? 'Audio spento' : 'Audio acceso'); } muted = m; };
 let muted = false;
 function language(l) { setLang(l); if (save.intro) $('#start').textContent = t('Continua'); if (muted) for (const b of document.querySelectorAll('.mute')) b.textContent = t('Audio spento'); const b = $('#lang'); b.textContent = l === 'it' ? 'English' : 'Italiano'; b.lang = l === 'it' ? 'en' : 'it'; }
-const mapSong = a => play(['map', 'map2', 'map3'][a], a ? 3 : 1 + save.done);
+const mapSong = a => play(['map', 'map2', 'map3', 'map4'][a], a ? 3 : 1 + save.done);
 function toTitle() { if (state !== 'title') wipe(() => { state = 'title'; if (view.act) view.buildMap(0); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; show('title'); mapSong(0); }); }
 const INTRO = [
   ['intro', [[s1, 'Nel cielo di Altrove vola Nonna Balena. Porta sul dorso isole, case e boschi, e canta da sempre la stessa ninna nanna. È il suo canto a tenerla in volo.'], [s2, 'Ma lassù Re Sbadiglio non dorme da mille anni. Una notte, pazzo di sonno, rubò la canzone e ne sparse le note nel vento.'], [s3, 'La balena tacque e cominciò a cadere. Nell’ultimo lampione ancora acceso, una scintilla aprì gli occhi. Si chiamava Favilla.']]],
   ['a1', [[s5, 'Ma chi non dorme da mille anni ha mille anni di sogni arretrati. Appena il Re chiuse gli occhi, uscirono tutti insieme e riempirono il cielo.'], [s6, 'Là dentro si erano persi tre ricordi felici: una merenda, una gita al mare, un’ora senza fretta. «Riportameli», mormorò il Re nel sonno. E Favilla saltò nel sogno.']]],
   ['a2', [[s7, 'Coi ricordi tornò anche la verità. Non era stata l’insonnia a rubargli le notti. Era stata lei: Mezzanotte, il silenzio tra una nota e l’altra.'], [s8, 'Nessuno l’aveva mai cantata, nessuno la ricordava. «Se per me non c’è posto nella canzone», disse, «allora niente più canzone». E spense la Luna.']]],
+  ['a3', [[s12, 'Quella notte la ninna nanna, adesso che aveva anche il suo silenzio, arrivò più lontano del solito. E proprio nella pausa, da sotto le nuvole, una vocina stonata rispose.'], [s13, 'Nonna Balena la riconobbe subito: era la voce del suo piccolo, perduto in una tempesta tanti anni fa. «Vado io», disse Favilla. E si tuffò oltre il bordo del cielo.']]],
 ];
 function start() { initAudio(); sfx({ t: 'ok' }); mapSong(actOf(Math.min(save.done, LEVELS.length - 1))); toMap(); }
 function story(p, end) { wipe(() => { state = 'story'; storyA = p; storyEnd = () => { if (state === 'story') end(); }; storyI = -1; show('story'); nextPanel(); }); }
@@ -127,9 +140,9 @@ function toMap(i) {
 }
 function openMap(to, from = to) { state = 'map'; act = actOf(to); view.buildMap(act); dress(); sel = to; view.hx = view.nodes[from - ACTS[act].from][0]; mapSong(act); cards(); pick(sel, true); show('map'); }
 const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
-const BOSS = { re: ['Re Sbadiglio', 'Affronta il Re', 'Canta! Raccogli le note d’oro', 'Dorme…'], sveglia: ['La Gran Sveglia', 'Affronta la Sveglia', 'Suona le campane!', 'Si è scaricata…'], mezzanotte: ['Mezzanotte', 'Affronta Mezzanotte', 'Accendi tutti i lumi!', 'Ascolta…'] }, bossOf = L => L.boss && BOSS[L.boss === true ? 're' : L.boss];
+const BOSS = { re: ['Re Sbadiglio', 'Affronta il Re', 'Canta! Raccogli le note d’oro', 'Dorme…'], sveglia: ['La Gran Sveglia', 'Affronta la Sveglia', 'Suona le campane!', 'Si è scaricata…'], mezzanotte: ['Mezzanotte', 'Affronta Mezzanotte', 'Accendi tutti i lumi!', 'Ascolta…'], eco: ['L’Eco', 'Affronta l’Eco', 'Tocca le note, poi falle toccare all’Eco', 'Canta con te…'] }, bossOf = L => L.boss && BOSS[L.boss === true ? 're' : L.boss];
 function cards() {
-  const A = ACTS[act]; $('#acts').replaceChildren(...ACTS.map((a, k) => { const b = el('button', 'act' + (k === act ? ' on' : ''), ['I', 'II', 'III'][k]); b.disabled = !unlocked(a.from); b.setAttribute('aria-label', `${t(a.sub)}: ${t(unlocked(a.from) ? a.name : 'ancora chiuso')}`); b.addEventListener('click', () => { if (k !== act) toMap(Math.min(save.done, a.to)); }); return b; }));
+  const A = ACTS[act]; $('#acts').replaceChildren(...ACTS.map((a, k) => { const b = el('button', 'act' + (k === act ? ' on' : ''), ['I', 'II', 'III', 'IV'][k]); b.disabled = !unlocked(a.from); b.setAttribute('aria-label', `${t(a.sub)}: ${t(unlocked(a.from) ? a.name : 'ancora chiuso')}`); b.addEventListener('click', () => { if (k !== act) toMap(Math.min(save.done, a.to)); }); return b; }));
   $('#cards').replaceChildren(...LEVELS.map((L, i) => { if (i < A.from || i > A.to) return null; const b = el('button', 'card'), d = save.lv[L.id], o = unlocked(i); b.disabled = !o; b.dataset.i = i; b.append(el('small', '', t(L.sub)), el('b', '', t(o ? L.name : 'Ancora lontano'))); const r = el('span', 'row'); if (!L.boss) for (let k = 0; k < 3; k++) r.append(el('i', 'dream' + (d?.dreams?.[k] ? ' got' : ''))); if (d) { r.append(el('em', '', fmt(d.time))); r.append(el('strong', 'rk', d.rank)); } b.append(r); b.addEventListener('click', () => sel === i ? enter(i) : pick(i)); return b; }).filter(Boolean));
   const n = dreams(), nx = FLAMES.find(f => f.at > n); $('#mname').textContent = t(A.name); $('#dreams').textContent = t('Sogni: {0} di {1}', n, TOT) + (nx ? t('. A {0}: fiamma {1}', nx.at, t(nx.n)) : ''); $('#flame').textContent = t('Fiamma: {0}', t(flame().n)); $('#flame').hidden = flames().length < 2;
 }
@@ -147,7 +160,7 @@ function enter(i) {
   });
 }
 function pause(v) { if (v && state === 'play' && !W.done) { state = 'pause'; duck(true); opts(); show('pause'); $('#resume').focus({ preventScroll: true }); } else if (!v && state === 'pause') { state = 'play'; duck(false); show('none'); latchJ = latchD = false; } }
-const NEWS = { 0: 'Hai imparato lo Scatto di Fiamma. Provalo anche nei prati: i tempi crollano.', 1: 'Hai imparato la Planata. Tieni premuto il salto per galleggiare.', 2: 'La canzone è intera. Manca solo chi deve ascoltarla.', 4: 'Il Re si lecca i baffi nel sonno. Il prossimo ricordo sa di sale.', 5: 'Il mare è tornato al suo posto. Senti questo ticchettio?', 6: 'Manca solo il cuore del sogno. E fa un gran baccano.', 8: 'Una luce si riaccende sulla Luna. Sotto il ghiaccio, qualcosa brucia.', 9: 'Le stelle nuove sono pronte. Ma Mezzanotte ti ha vista.', 10: 'L’hai seminata! La Luna è a un salto.', 11: 'Quattro luci accese. Resta il buio più fondo.' };
+const NEWS = { 0: 'Hai imparato lo Scatto di Fiamma. Provalo anche nei prati: i tempi crollano.', 1: 'Hai imparato la Planata. Tieni premuto il salto per galleggiare.', 2: 'La canzone è intera. Manca solo chi deve ascoltarla.', 4: 'Il Re si lecca i baffi nel sonno. Il prossimo ricordo sa di sale.', 5: 'Il mare è tornato al suo posto. Senti questo ticchettio?', 6: 'Manca solo il cuore del sogno. E fa un gran baccano.', 8: 'Una luce si riaccende sulla Luna. Sotto il ghiaccio, qualcosa brucia.', 9: 'Le stelle nuove sono pronte. Ma Mezzanotte ti ha vista.', 10: 'L’hai seminata! La Luna è a un salto.', 11: 'Quattro luci accese. Resta il buio più fondo.', 13: 'Laggiù qualcuno canticchia. La vocina è più vicina.', 14: 'La grotta ripete tutto, un attimo dopo. Qualcuno ascolta.', 15: 'Il Balenotto è salvo, ma muto: la sua voce ce l’ha l’Eco.' };
 function results() {
   const L = LEVELS[li], n = W.notes.length, got = W.notesGot, pc = n ? got / n : 1, tm = Math.max(0, Math.min(1, 1.6 - W.time / L.par * .6)), ds = W.stars.map(s => s.got), sc = L.boss ? 100 - W.deaths * 12 - Math.max(0, W.time - L.par) * .2 : pc * 50 + tm * 25 + Math.min(1, W.best / 40) * 25 - W.deaths * 4, rank = sc >= 92 && !W.eased ? 'S' : sc >= 76 ? 'A' : sc >= 55 ? 'B' : 'C';
   const before = flames().length, old = save.lv[L.id], O = 'CBAS', first = save.done <= li; save.lv[L.id] = { time: old ? Math.min(old.time, W.time) : W.time, rank: old && O.indexOf(old.rank) > O.indexOf(rank) ? old.rank : rank, dreams: ds.map((d, i) => d || !!old?.dreams?.[i]), notes: Math.max(old?.notes || 0, got) }; save.done = Math.max(save.done, li + 1); store();
@@ -156,9 +169,10 @@ function results() {
     state = 'res'; doneT = -9; play('end', 3);
     if (li === 3) return story([[s4, 'Re Sbadiglio chiuse gli occhi, e russò così piano che le nuvole si fermarono ad ascoltare. Nonna Balena riprese quota, cantando. E Favilla, per la prima volta, si concesse un sogno.']], () => toMap(first ? undefined : 3));
     if (li === 7) return toMap(first ? undefined : 7);
-    return story([[s9, 'Favilla smise di cantare e restò in ascolto. Sentì Mezzanotte respirare. «Senza il silenzio tra una nota e l’altra», le disse, «non c’è canzone».'], [s10, 'Da quella notte la ninna nanna ha una pausa in più, lunga un respiro. È lei. E quando la senti, la Luna si accende, la balena vola, e il Re, finalmente, russa.']], () => { save.end = true; store(); const n = dreams(); $('#fin').textContent = n >= TOT ? t('Hai ritrovato ogni sogno: la tua fiamma ora è luce di luna.') : t('Ti mancano {0} sogni nascosti: ognuno avvicina una nuova fiamma.', TOT - n); wipe(() => { state = 'end'; view.buildMap(0); dress(); sel = 3; view.hx = view.nodes[3][0]; mapSong(0); show('end'); }); });
+    if (li === 12) return story([[s9, 'Favilla smise di cantare e restò in ascolto. Sentì Mezzanotte respirare. «Senza il silenzio tra una nota e l’altra», le disse, «non c’è canzone».'], [s10, 'Da quella notte la ninna nanna ha una pausa in più, lunga un respiro. È lei. E quando la senti, la Luna si accende, la balena vola, e il Re, finalmente, russa.']], () => { save.end = true; store(); toMap(first ? undefined : 12); });
+    return story([[s14, 'L’Eco non era cattiva. Non aveva mai avuto una voce sua, e per non restare sola si teneva stretta quella degli altri. «Cantiamo insieme», disse Favilla. «Tu, un passo dopo di me.»'], [s15, 'Due voci, una che parte e una che la rincorre: si chiama canone. Nonna Balena riabbracciò il suo Balenotto. E da allora, quando canti al cielo, il cielo ti risponde.']], () => { view.famiglia = true; const n = dreams(); $('#fin').textContent = n >= TOT ? t('Hai ritrovato ogni sogno: la tua fiamma ora è luce d’alba.') : t('Ti mancano {0} sogni nascosti: ognuno avvicina una nuova fiamma.', TOT - n); wipe(() => { state = 'end'; view.buildMap(0); dress(); sel = 3; view.hx = view.nodes[3][0]; mapSong(0); show('end'); }); });
   }
-  state = 'res'; doneT = 0; $('#rname').textContent = t(L.sub.replace(/strofa|ricordo|luce/, m => m + (m === 'ricordo' ? ' è tuo' : ' è tua'))); const rr = $('#rank'); rr.textContent = rank; rr.className = 'rk-' + rank; void rr.offsetWidth; rr.classList.add('pop');
+  state = 'res'; doneT = 0; $('#rname').textContent = t(L.sub.replace(/strofa|ricordo|luce|richiamo/, m => m + (/ricordo|richiamo/.test(m) ? ' è tuo' : ' è tua'))); const rr = $('#rank'); rr.textContent = rank; rr.className = 'rk-' + rank; void rr.offsetWidth; rr.classList.add('pop');
   $('#rstat').replaceChildren(...[['Note', t('{0} di {1}', got, n)], ['Tempo', fmt(W.time) + (old && W.time < old.time ? t(' record!') : '')], ['Catena', `×${W.best}`], ['Cadute', W.deaths]].map(([a, b]) => { const d = el('div'); d.append(el('span', '', t(a)), el('b', '', String(b))); return d; })); $('#rd').replaceChildren(...ds.map(d => el('i', 'dream big' + (d ? ' got' : ''))));
   $('#rnew').textContent = fresh ? t('Nuova fiamma: {0}! La scegli dalla mappa.', t(fresh.n)) : t(first ? NEWS[li] : rank === 'S' ? 'Perfetta. Nonna Balena sorride.' : W.eased ? 'Con la modalità serena il voto più alto è A.' : rival && W.time < rival.t ? 'Hai battuto il tuo fantasma. Ora ne corre uno più veloce.' : 'Per la S: raccogli tutto, corri e non spezzare la catena.'); show('res'); $('#rgo').focus({ preventScroll: true });
 }
@@ -173,7 +187,7 @@ function hud() {
   put('ds', W.stars.filter(s => s.got).length, () => [...$('#ds').children].forEach((d, i) => d.classList.toggle('got', W.stars[i].got)));
   put('ch', W.chain, v => { const c = $('#chain'); c.classList.toggle('on', v > 2); if (v > 2) { c.firstElementChild.textContent = '×' + v; c.lastElementChild.textContent = t(v >= 40 ? 'Leggenda!' : v >= 25 ? 'Magnifico!' : v >= 12 ? 'Che melodia!' : 'Catena'); c.style.setProperty('--h', Math.max(0, 48 - v)); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
   if (W.chain > 2) $('#chain').style.setProperty('--p', W.chainT / 170);
-  if (W.boss) { put('ph', W.boss.phase, v => document.querySelectorAll('#bossbar i').forEach((h, i) => h.classList.toggle('got', i < v))); put('bs', (B => W.boss.asleep ? B[3] : W.boss.state !== 'verse' ? B[0] : W.boss.kind === 'mezzanotte' && W.boss.phase === 3 ? 'Ora canta. Con lei' : B[2])(BOSS[W.boss.kind]), v => { $('#bs').textContent = t(v); }); }
+  if (W.boss) { put('ph', W.boss.phase, v => document.querySelectorAll('#bossbar i').forEach((h, i) => h.classList.toggle('got', i < v))); put('bs', (B => W.boss.asleep ? B[3] : W.boss.state !== 'verse' ? B[0] : /mezzanotte|eco/.test(W.boss.kind) && W.boss.phase === 3 ? 'Ora canta. Con lei' : B[2])(BOSS[W.boss.kind]), v => { $('#bs').textContent = t(v); }); }
 }
 function handle(e) {
   view.event(e); sfx(e, W.chain);
@@ -185,7 +199,7 @@ function shadeAt(a = 0) { if (!ghost || !save.ghost || W.done) return null; cons
 // Tutto ciò che la fisica muove si disegna tra un passo e il successivo: ricorda() prima del passo, sfuma() prima del disegno
 const CHIAVI = ['x', 'y', 'r', 'l', 'rot', 'a'], tieni = []; let mossi = [];
 function ricorda() {
-  const b = W.boss; mossi = [...W.enemies]; if (b) { mossi.push(b.hand, b.beam); for (const k of ['gears', 'rings', 'cols', 'lances', 'bubbles', 'pillows', 'waves', 'notes']) if (b[k]) mossi.push(...b[k]); }
+  const b = W.boss; mossi = [...W.enemies]; if (b) { mossi.push(b.hand, b.beam); for (const k of ['gears', 'rings', 'cols', 'lances', 'bubbles', 'pillows', 'waves', 'notes', 'echi']) if (b[k]) mossi.push(...b[k]); }
   for (const o of mossi) if (o) for (const k of CHIAVI) if (typeof o[k] === 'number') o['_' + k] = o[k]; W._time = W.time; W._front = W.front;
 }
 function sfuma(a) {
@@ -226,9 +240,9 @@ let bot = null;
 (async () => {
   language(save.lang || getLang());
   try { view = new View($('#c')); } catch (e) { $('#loadmsg').textContent = t('Questo gioco ha bisogno di WebGL 2. Prova con un browser aggiornato o attiva l’accelerazione grafica.'); return; }
-  await view.load({ models, terrain: [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12] }); addEventListener('resize', () => view.resize());
-  const on = (q, f) => $(q).addEventListener('click', f); on('#start', start); on('#lang', () => { save.lang = getLang() === 'it' ? 'en' : 'it'; language(save.lang); store(); }); on('#next', nextPanel); on('#skip', () => storyEnd()); on('#go', () => enter(sel)); on('#resume', () => pause(false)); on('#again', () => enter(li)); on('#tomap', () => { duck(false); toMap(li); }); on('#rgo', () => { duck(false); toMap(); }); on('#rre', () => enter(li)); on('#bp', () => pause(true)); on('#endmap', () => toMap(12)); on('#calm', () => { save.calm = !save.calm; W.calm = save.calm; if (save.calm) W.eased = true; store(); opts(); }); on('#gfx', () => { save.gfx = GFX[(GFX.indexOf(save.gfx) + 1) % 3]; view.quality(save.gfx); store(); opts(); }); on('#ghost', () => { save.ghost = !save.ghost; if (save.ghost && !W.L.boss) ghost ||= loadGhost(W.L.id); store(); opts(); }); on('#flame', () => { const F = flames(); save.flame = F[(F.indexOf(flame()) + 1) % F.length].n; store(); dress(); sfx({ t: 'ember' }); $('#flame').textContent = t('Fiamma: {0}', t(flame().n)); }); on('#back', toTitle); for (const b of document.querySelectorAll('.mute')) b.addEventListener('click', mute);
-  if (GFX.includes(save.gfx)) view.mode = save.gfx; else save.gfx = 'auto'; view.resize(); view.buildMap(0); dress(); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; state = 'title'; show('title'); $('#start').focus({ preventScroll: true });
+  await view.load({ models, terrain: [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16] }); addEventListener('resize', () => view.resize());
+  const on = (q, f) => $(q).addEventListener('click', f); on('#start', start); on('#lang', () => { save.lang = getLang() === 'it' ? 'en' : 'it'; language(save.lang); store(); }); on('#next', nextPanel); on('#skip', () => storyEnd()); on('#go', () => enter(sel)); on('#resume', () => pause(false)); on('#again', () => enter(li)); on('#tomap', () => { duck(false); toMap(li); }); on('#rgo', () => { duck(false); toMap(); }); on('#rre', () => enter(li)); on('#bp', () => pause(true)); on('#endmap', () => toMap(16)); on('#calm', () => { save.calm = !save.calm; W.calm = save.calm; if (save.calm) W.eased = true; store(); opts(); }); on('#gfx', () => { save.gfx = GFX[(GFX.indexOf(save.gfx) + 1) % 3]; view.quality(save.gfx); store(); opts(); }); on('#ghost', () => { save.ghost = !save.ghost; if (save.ghost && !W.L.boss) ghost ||= loadGhost(W.L.id); store(); opts(); }); on('#flame', () => { const F = flames(); save.flame = F[(F.indexOf(flame()) + 1) % F.length].n; store(); dress(); sfx({ t: 'ember' }); $('#flame').textContent = t('Fiamma: {0}', t(flame().n)); }); on('#back', toTitle); for (const b of document.querySelectorAll('.mute')) b.addEventListener('click', mute);
+  if (GFX.includes(save.gfx)) view.mode = save.gfx; else save.gfx = 'auto'; view.resize(); view.famiglia = save.done > 16; view.buildMap(0); dress(); sel = Math.min(save.done, 3); view.hx = view.nodes[sel][0]; state = 'title'; show('title'); $('#start').focus({ preventScroll: true });
   // appigli per i test automatici (tools/shots.cjs)
   globalThis.favilla = { get W() { return W; }, get state() { return state; }, view, save, tick, enter, toMap, step, bot: f => { bot = f; }, miss, language, play, manual() { loopOn = false; }, results };
   if (loopOn) requestAnimationFrame(n => { last = n; loop(n); });

@@ -100,6 +100,7 @@ export function paint({ sway = 0, flame = 0, gloss = .12, cloud = 0, soft = 0, v
 // colori: erba chiara, erba scura, bordo, roccia alta, roccia bassa, vena
 const TERRE = {
   meadow: ['#8ed63e', '#46a63a', '#d6f26a', '#dc9458', '#7a4358', '#f6cf94', 0], forest: ['#2fb096', '#14666e', '#7cf0c0', '#8a74bc', '#3a2c74', '#46e0d4', 0], sea: ['#ffe8a8', '#f0c078', '#fffbe0', '#46a8b8', '#1a4676', '#ff9ab0', 0], night: ['#5560cc', '#343a96', '#b4c4ff', '#4a42a0', '#15123e', '#a8b8ff', 0], moon: ['#e4e0fa', '#b4acdf', '#ffffff', '#988fcc', '#3e3878', '#e8e4ff', 0],
+  roots: ['#a4d63a', '#3f8a3c', '#eaff8a', '#b87444', '#4a2438', '#ffc86a', 0], cave: ['#3f8ac0', '#24488e', '#8af4ea', '#4c56a8', '#161440', '#5affe0', 0], dawn: ['#ffe2b0', '#ffb088', '#fffbe8', '#e08a80', '#6a3a78', '#fff0c8', 0], echo: ['#2f7ab0', '#1c4a86', '#8afff0', '#3a62a8', '#101a4a', '#7af0e4', 1],
   castle: ['#fff4f8', '#ecc6e6', '#ffffff', '#b296da', '#54408e', '#ffd9f0', 1], boss: ['#5468c0', '#3c4c9e', '#ffcf5a', '#6272c4', '#1f2a5e', '#ffcf5a', 1], clock: ['#d08244', '#a45434', '#ffdc80', '#965070', '#3a1c4c', '#ffc85a', 1], clockboss: ['#b2503e', '#822f3c', '#ffd060', '#965070', '#3a1c4c', '#ffc85a', 1], void: ['#40308e', '#2a1e68', '#ffe08a', '#3a2c86', '#0e0930', '#9a88f0', 1],
   candy: ['#ffb4d6', '#ff82b4', '#fff8fc', '#d08a4c', '#6a3018', '#fff2dc', 2], ice: ['#ffffff', '#cfe6fb', '#ffffff', '#74bce8', '#2c4a94', '#e8fbff', 3], forge: ['#6a4c5a', '#43303e', '#c08070', '#5a3e4a', '#1e131c', '#ff7a1e', 4],
 };
@@ -135,9 +136,10 @@ const CAPPE = {
   boss: `if (N.y > .5 && abs(vWP.z) < 1.05) { float s = smoothstep(.98, .93, abs(vWP.z)); vec3 t = mix(vec3(1., .72, .2), vec3(.70, .08, .22) * (.9 + .2 * nz2.x), s); float r = abs(abs(fract(vWP.x / 2.4) - .5) * 2.4 - abs(vWP.z)); t = mix(t, vec3(1., .74, .26), smoothstep(.07, .04, abs(r - .35)) * s); c = t; g = vec2(0.); gl = .1; }`,
   cerchi: `if (N.y > .5) { float r = length(vec2(vWP.x, (vWP.z - 1.4 * -1.) * 1.9)), l = min(abs(r - 7.), min(abs(r - 7.5), abs(r - 11.))), a = max(fwidth(r), .01), k = 1. - smoothstep(.06, .06 + a, l); c = mix(c, uP[2], k); glow += k * .35; }`,
   moon: `if (N.y > .5) { vec4 k = pietre(vWP.xz * .8 + 3.); float r = .10 + .22 * h21(k.zw), l = length(vK), i = smoothstep(r, r - .06, l), o = smoothstep(r + .10, r + .02, l) * (1. - i); c = mix(c, c * .72, i); c = mix(c, uP[2], o * .6); g += vK / max(l, .01) * (i * -.45 * smoothstep(0., r, l) + o * .5); } gl = .25;`,
+  grotta: `gl = .55; if (N.y > .5) { vec4 k = pietre(vWP.xz * vec2(1.1, 1.4)); float h = h21(k.zw), l = smoothstep(.17, .05, length(vK)) * step(.8, h); c = mix(c, uP[2], l); glow += l * (.55 + .35 * sin(uTime * 1.3 + h * 40.)); }`,
   forge: `gl = .35; if (N.y > .5) { vec4 k = pietre(vWP.xz * vec2(.7, .8) + nz.xy * .3); float ard = (1. - smoothstep(0., .06, k.y)) * smoothstep(.45, .62, nz.x); c = mix(c * (.8 + .4 * h21(k.zw)), uP[5], ard); glow = ard * 1.5; g = gStone * .5; }`,
 };
-const CAPPA = { meadow: 'meadow', forest: 'meadow', night: 'meadow', sea: 'sea', candy: 'candy', ice: 'ice', clock: 'tavole', clockboss: 'tavole+cerchi', void: 'lastre+cerchi', boss: 'lastre+boss', castle: 'ice', moon: 'moon', forge: 'forge' };
+const CAPPA = { meadow: 'meadow', forest: 'meadow', night: 'meadow', sea: 'sea', candy: 'candy', ice: 'ice', clock: 'tavole', clockboss: 'tavole+cerchi', void: 'lastre+cerchi', boss: 'lastre+boss', castle: 'ice', moon: 'moon', forge: 'forge', roots: 'meadow', cave: 'grotta', dawn: 'meadow', echo: 'lastre+cerchi' };
 export function aggiungiCappa(n, v, code) { CAPPA[n] = v; if (code) Object.assign(CAPPE, code); }
 export function terreno(theme) {
   const T = TERRE[theme], m = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false }), uP = { value: T.slice(0, 6).map(C) };
