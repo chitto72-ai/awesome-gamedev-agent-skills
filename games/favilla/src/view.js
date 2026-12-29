@@ -134,27 +134,27 @@ class Particles {
   }
 }
 
-class Scarf { // nastro a verlet: insegue il collo e sbatte al vento
-  constructor(n = 15) {
-    this.n = n; this.p = Array.from({ length: n }, () => ({ x: 0, y: 0, z: 0, ox: 0, oy: 0, oz: 0 }));
-    const g = new THREE.BufferGeometry(); this.v = new Float32Array(n * 2 * 3); g.setAttribute('position', new THREE.BufferAttribute(this.v, 3));
-    const idx = []; for (let i = 0; i < n - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(idx);
-    g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(n * 6), 3)); this.obj = new THREE.Mesh(g, paint({ vc: 0, color: '#ff2f60', side: THREE.DoubleSide, emi: .10, gloss: .3 })); this.obj.castShadow = true; this.obj.frustumCulled = false;
+class Scarf { // codina imbottita, solidale col collo: un solo angolo smorzato, niente stoffa simulata (un nastro sottile lampeggia nei movimenti veloci)
+  constructor(n = 12, m = 14) {
+    this.n = n; this.m = m; this.a = this.b = .62; this.va = this.vb = 0; this.v = new Float32Array((n + 1) * m * 3); const g = new THREE.BufferGeometry(), idx = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const p = i * m + j, q = i * m + (j + 1) % m; idx.push(p, p + m, q, q, p + m, q + m); }
+    g.setAttribute('position', new THREE.BufferAttribute(this.v, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(this.v.length), 3)); g.setIndex(idx);
+    this.obj = new THREE.Mesh(g, paint({ vc: 0, color: '#ff3f6e', emi: .08, gloss: .25 })); this.obj.position.set(0, .475, -.10); this.obj.castShadow = true; this.obj.frustumCulled = false; this.forma();
   }
-  reset(x, y, z) { for (const q of this.p) { q.x = q.ox = x; q.y = q.oy = y; q.z = q.oz = z; } }
-  tick(x, y, z, dt, t, face, sc = 1) { // la stoffa va a passo fisso: si muove uguale a 60 come a 144 Hz
-    this.ac = Math.min(.05, (this.ac || 0) + dt); const h0 = this.p[0]; let n = Math.floor(this.ac * 90); this.ac -= n / 90; const X = h0.x, Y = h0.y, Z = h0.z; for (let i = 1; i <= n; i++) this.passo(lerp(X, x, i / n), lerp(Y, y, i / n), lerp(Z, z, i / n), 1 / 90, t, face, sc); this.tela(x, y, z, sc);
+  // angolo dalla verticale: .62 a riposo, quasi orizzontale in corsa. La punta segue la base con un po' di ritardo
+  tick(s, run, dt, t) {
+    const want = clamp(.62 + run * .5 + (s.dash ? .4 : 0) + (s.ground ? 0 : clamp(-s.vy * .03, -.25, .4)) + Math.sin(t * 5) * .05 * run, .55, 1.45);
+    for (let r = Math.min(dt, .1); r > 1e-6; r -= 1 / 120) { const h = Math.min(r, 1 / 120); this.va += ((want - this.a) * 100 - this.va * 20) * h; this.a += this.va * h; this.vb += ((this.a - this.b) * 64 - this.vb * 16) * h; this.b += this.vb * h; }
+    this.forma();
   }
-  passo(x, y, z, dt, t, face, sc) {
-    const h = this.p[0]; if (Math.hypot(h.x - x, h.y - y) > 4) this.reset(x, y, z); h.x = x; h.y = y; h.z = z;
-    for (let i = 1; i < this.n; i++) { const q = this.p[i], vx = (q.x - q.ox) * .935, vy = (q.y - q.oy) * .935, vz = (q.z - q.oz) * .9; q.ox = q.x; q.oy = q.y; q.oz = q.z; const k = dt * dt; q.x += vx + (-face * 5 + Math.sin(t * 6 - i * .7) * 5) * k * sc; q.y += vy + (-9 + Math.sin(t * 9 - i) * 13) * k * sc; q.z += vz + Math.cos(t * 5 - i * .8) * 7 * k * sc; }
-  }
-  tela(x, y, z, sc) {
-    const L = .098 * sc, h = this.p[0]; h.x = x; h.y = y; h.z = z;
-    for (let i = 1; i < this.n; i++) { // segui il capo: ogni nodo resta a distanza fissa, il nastro non si allunga mai
-      const a = this.p[i - 1], b = this.p[i], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz) || 1e-4, k = L / d; b.x = a.x + dx * k; b.y = a.y + dy * k; b.z = a.z + dz * k; }
-    for (let i = 0; i < this.n; i++) { const q = this.p[i], k = i / (this.n - 1), w = (.055 + .10 * Math.sin(k * 2.2) * k) * sc, j = i * 6; this.v[j] = q.x; this.v[j + 1] = q.y + w; this.v[j + 2] = q.z + .02; this.v[j + 3] = q.x; this.v[j + 4] = q.y - w; this.v[j + 5] = q.z - .02; }
-    this.obj.geometry.attributes.position.needsUpdate = true; this.obj.geometry.computeVertexNormals();
+  forma() {
+    const { n, m, v } = this, L = .44 / n; let y = 0, z = 0;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, a = lerp(this.a, this.b + .12, k), c = Math.cos(a), d = Math.sin(a), e = Math.sqrt(Math.max(0, 1 - Math.max(0, (k - .8) / .2) ** 2)), w = (.055 + .06 * k) * e, h = (.042 + .012 * k) * e;
+      for (let j = 0; j < m; j++) { const f = j / m * 6.2832, u = Math.sin(f) * h, o = (i * m + j) * 3; v[o] = Math.cos(f) * w; v[o + 1] = y + u * d; v[o + 2] = z - u * c; }
+      y -= c * L; z -= d * L;
+    }
+    const g = this.obj.geometry; g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   }
 }
 
@@ -164,7 +164,7 @@ class Hero {
     Object.assign(this, { body: f('hero_body'), head: f('hero_head'), eyes: f('hero_eyes'), flame: f('hero_flame'), hL: f('hero_handL'), hR: f('hero_handR'), fL: f('hero_footL'), fR: f('hero_footR') });
     this.rest = new Map(['body', 'head', 'hL', 'hR', 'fL', 'fR'].map(k => [k, this[k].position.clone()]));
     this.pivot = new THREE.Group(); this.root = new THREE.Group(); this.root.add(this.pivot); this.g.position.y = -.5; this.pivot.position.y = .5; this.pivot.add(this.g);
-    this.scarf = new Scarf(); this.sq = 0; this.sqv = 0; this.phase = 0; this.yaw = .6; this.flip = 0; this.blink = 2; this.idle = 0; this.sleepy = 0; this.cheer = 0;
+    this.scarf = new Scarf(); this.g.add(this.scarf.obj); this.sq = 0; this.sqv = 0; this.phase = 0; this.yaw = .6; this.flip = 0; this.blink = 2; this.idle = 0; this.sleepy = 0; this.cheer = 0;
   }
   squash(v) { this.sqv += v; }
   // s: {x,y,vx,vy,ground,dash,glide,face}
@@ -191,7 +191,7 @@ class Hero {
     this.head.rotation.x = damp(this.head.rotation.x, this.sleepy * .3 + S(t * 1.3) * .03 + clamp(-s.vy * .015, -.2, .2) * (s.ground ? 0 : 1), 10, dt); this.head.rotation.y = damp(this.head.rotation.y, s.ground && sp < .5 && !cheer ? S(t * .55) * .3 : 0, 4, dt);
     this.blink -= dt; if (this.blink < -.12) this.blink = 1.5 + Math.random() * 3; this.eyes.scale.y = damp(this.eyes.scale.y, this.blink < 0 ? .08 : 1 - this.sleepy * .85, 40, dt);
     const fs = 1 + run * .12 + (s.dash ? .5 : 0) + (s.low ? -.4 : 0) + S(t * 9) * .03; this.flame.scale.set(1, fs, 1); this.flame.rotation.x = damp(this.flame.rotation.x, -clamp(run * .55 + (s.dash ? .7 : 0), 0, 1.2) - (s.ground ? 0 : clamp(s.vy * .01, -.2, .2)), 10, dt);
-    this.g.updateWorldMatrix(true, true); const n = this.tmp || (this.tmp = new V3()); n.set(0, .49, -.1); this.g.localToWorld(n); this.scarf.tick(n.x, n.y, n.z, Math.min(dt, .03), t, s.face, s.scale || 1);
+    this.scarf.tick(s, run, dt, t);
   }
 }
 
@@ -306,7 +306,7 @@ export class View {
       for (const [n, x, y, z, s] of [['tower', -13, -1, -12, 1.5], ['tower', 13, -1, -12, 1.5], ['moonlamp', -9.5, 10, -13, 1.6], ['pillows', -11, 0, -2.8, 1.1], ['pillows', 11, 0, -2.8, 1.2], ['gear', 9.8, 9, -13, 1.6]]) add(n, x, y, z, s);
       const sh = n => Array.from({ length: n }, () => { const o = new THREE.Group(); G.add(o); return o; }); const mk = (n, k, s = 1) => sh(k).map(o => { const c = this.clone(n); c.scale.setScalar(s); o.add(c); o.visible = false; return o; });
       this.bp = { waves: mk('bubble_z', 10, 1), pillows: mk('pillow', 14), notes: mk('note', 9, 1.7), bubbles: sh(14).map(o => { const s = new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 16), paint({ vc: 0, color: '#b8a0ff', transparent: true, opacity: .28, gloss: 1, emi: .25, soft: 1 })); s.userData.own = 1; o.add(s, this.clone('bubble_z')); o.visible = false; return o; }) }; }
-    G.add(this.hero.root, this.hero.scarf.obj); this.hero.root.scale.setScalar(1); this.hero.cheer = 0; this.hero.scarf.reset(w.p.x, w.p.y + .5, 0); if (!this.shade) { this.shade = this.clone('hero'); this.shade.traverse(o => { if (o.isMesh) { o.material = this.mats.ghost; o.castShadow = o.receiveShadow = false; } }); } this.shade.visible = false; G.add(this.shade); this.w = w; this.L = L;
+    G.add(this.hero.root); this.hero.root.scale.setScalar(1); this.hero.cheer = 0; if (!this.shade) { this.shade = this.clone('hero'); this.shade.traverse(o => { if (o.isMesh) { o.material = this.mats.ghost; o.castShadow = o.receiveShadow = false; } }); } this.shade.visible = false; G.add(this.shade); this.w = w; this.L = L;
     this.camP._v = null; this.camP.set(w.p.x + 2, w.p.y + 2, 13); this.look = 2; this.cy = w.p.y; this.zoom = .6; this.sleepK = 0; this.shadowBox(L.boss ? 17 : 14.5); this.resa.kd = 1; this.fov = [L.boss ? 40 : 28, L.boss ? 110 : 80]; this.warm();
   }
   // quinte proprie dei mondi nuovi: radici giganti e stalattiti che scendono dall'alto
@@ -382,7 +382,7 @@ export class View {
   frame(w, prev, a, dt, ghost) {
     this.t += dt; this.dt = dt; const t = this.t, p = w.p, O = this.o, h = this.hero, x = lerp(prev.x, p.x, a), y = lerp(prev.y, p.y, a), f = this.fx, near = q => Math.abs(q - x) < 26 * this.wide;
     U.time.value = t;
-    h.root.visible = h.scarf.obj.visible = p.dead === 0 && !p.can; if (p.inv > 0 && !p.dead && w.tick % 8 < 3) h.root.visible = h.scarf.obj.visible = false;
+    h.root.visible = p.dead === 0 && !p.can; if (p.inv > 0 && !p.dead && w.tick % 8 < 3) h.root.visible = false;
     h.tick({ x, y, vx: p.vx, vy: p.vy, ground: p.ground, dash: p.dash > 0 || p.fly > 0, glide: p.glide || !!p.vine, slide: p.slide, water: p.water && !p.ground, face: p.face, low: p.hp === 1 }, dt, t);
     const [c1, c2, c3] = this.fc; if (p.dash > 0 || p.fly > 0) for (let i = 0; i < 3; i++) f.add(x - p.face * Math.random() * .5, y + .2 + Math.random() * .6, 0, { c: i ? c1 : c2, s0: .55, l: .4, k: 1.7, vx: -p.face * 2, fade: .01 });
     if (!p.dead && !p.can && Math.random() < dt * 26) f.add(x + (Math.random() - .5) * .2 - p.face * .1, y + 1.2, -.05, { c: c3, s0: .13, l: .7, vy: 1.4, vx: -p.vx * .1, wob: 1, k: 2, fade: .05 });
@@ -518,7 +518,7 @@ export class View {
     this.scatter(it, w); this.backdrop(-50, 50, 0, this.themeName);
     this.figlio = null; if (act === 3 || (!act && this.famiglia)) { const c = this.figlio = this.clone('balenotto'); c.traverse(o => { o.castShadow = false; }); c.userData.p = this.parts(c, 'balenotto_'); G.add(c); }
     this.gems = this.nodes.map(([x, y, z], i) => { const o = this.clone('star'); o.position.set(x, y + 2.1, z + .8); o.scale.setScalar(.7); w.add(o); return o; });
-    const h = this.hero; w.add(h.root); G.add(h.scarf.obj); h.root.scale.setScalar(1.25); this.hx = this.nodes[0][0]; this.hopFrom = null; this.camP.set(-6, 9, 40); this.camT.set(0, 3, 0); this.shadowBox(19); this.resa.kd = 1; this.fov = null; h.cheer = 0; this.warm();
+    const h = this.hero; w.add(h.root); h.root.scale.setScalar(1.25); this.hx = this.nodes[0][0]; this.hopFrom = null; this.camP.set(-6, 9, 40); this.camT.set(0, 3, 0); this.shadowBox(19); this.resa.kd = 1; this.fov = null; h.cheer = 0; this.warm();
   }
   // mode: 'title' | 'map' ; sel: nodo scelto ; done: strofe ritrovate
   mapFrame(mode, sel, done, dt) {
@@ -526,7 +526,7 @@ export class View {
     const act = this.act, Y0 = act === 2 ? -3.6 : act === 3 ? -.6 : act === 1 ? -1 : 0; if (this.figlio) { const c = this.figlio, g = c.userData.p, a = t * .22, X = act ? S(a) * 15 : -17 + S(a) * 6, d = Math.cos(a) >= 0 ? 1 : -1; c.position.set(X, (act ? 8.4 : 9) + S(t * .9) * .8, act ? -6 : 2); c.scale.setScalar(act ? .8 : .95); c.rotation.y = damp(c.rotation.y, d > 0 ? -.35 : Math.PI + .35, 2, dt); g.tail.rotation.z = S(t * 3) * .3; g.finL.rotation.x = S(t * 2.4) * .35; g.finR.rotation.x = -S(t * 2.4) * .35; if (Math.random() < dt * 8) this.fx.add(X - d * 3, c.position.y - .6, c.position.z, { kind: 1, c: '#c8f8ff', s0: .3, l: 1.4, k: 1.5, wob: 1 }); }  w.position.y = Y0 + S(t * .5) * (act ? .35 : .6); w.rotation.z = S(t * .5 + 1) * .025; w.rotation.x = S(t * .37) * .02; if (this.host && act === 3) { const n = this.bn, ok = done > 3; for (const k of ['lidL', 'lidR']) n[k].rotation.x = damp(n[k].rotation.x, (S(t * .8) > .96 ? 1.7 : ok ? .1 : .3) - .9, 9, dt); for (const k of ['pupilL', 'pupilR']) n[k].position.x = (k === 'pupilL' ? -1.2 : 1.2) + N0 * .022; n.mouth.scale.setScalar(ok ? 1 + S(t * 3) * .3 : .7); this.host.rotation.z = S(t * .5) * .03; this.host.position.y = .6 + S(t * .7) * .4; } else if (this.host) { const n = this.bn, b = S(t * 1.1); if (act === 1) { this.host.scale.set(1.4 - b * .015, 1.4 + b * .03, 1.4); n.mouth.scale.y = .7 + b * .25; if (Math.random() < dt * 1.4) this.fx.add(3, 6, -8, { kind: 2, c: '#f0e0ff', s0: .5, s1: 2.4, l: 4, vy: 1.6, vx: 1, wob: 1.4 }); } else { n.halo.rotation.z = t * .12; n.head.rotation.z = S(t * .7) * .05; n.head.rotation.y = N0 * .02; const c = done > 12 ? .9 : S(t * .8) > .96 ? 1 : .5; for (const k of ['lidL', 'lidR']) { n[k].scale.y = damp(n[k].scale.y, c, 9, dt); n[k].position.y = 1.37 + (1 - n[k].scale.y) * .56; } this.host.position.y = -1.6 + S(t * .6) * .4; } }
     if (!act) { g('tail').rotation.z = S(t * .9) * .22; g('finL').rotation.x = S(t * .8) * .2; g('finR').rotation.x = -S(t * .8) * .2; }
     const N = this.nodes[sel], dx = N[0] - this.hx, mv = clamp(dx * 5, -9, 9); this.hx += mv * dt; let y = N[1], z = N[2] + .9; const gap = Math.abs(dx); { let i = 0; this.nodes.forEach((n, k) => { if (Math.abs(n[0] - this.hx) < Math.abs(this.nodes[i][0] - this.hx)) i = k; }); const d = Math.abs(this.nodes[i][0] - this.hx); y = this.nodes[i][1] + (gap > .15 ? Math.max(0, d - 1.4) * 1.1 + Math.abs(S(t * 9)) * .25 : 0); z = this.nodes[i][2] + .9; }
-    h.root.visible = h.scarf.obj.visible = true; h.tick({ x: this.hx, y, z, vx: gap > .15 ? Math.sign(dx) * 7 : 0, vy: 0, ground: true, face: dx < -.1 ? -1 : 1, scale: 1.25, look: gap > .15 ? undefined : .15 }, dt, t);
+    h.root.visible = true; h.tick({ x: this.hx, y, z, vx: gap > .15 ? Math.sign(dx) * 7 : 0, vy: 0, ground: true, face: dx < -.1 ? -1 : 1, scale: 1.25, look: gap > .15 ? undefined : .15 }, dt, t);
     this.gems.forEach((o, i) => { o.rotation.y = t * 1.2 + i; o.position.y = this.nodes[i][1] + (i === sel ? 3.05 : 2.6) + S(t * 2 + i) * .12; const s = i < done ? .6 : i === done ? .42 : 0; o.scale.setScalar(damp(o.scale.x, i === sel ? s * 1.2 : s, 6, dt)); if (i < done && Math.random() < dt * 3) this.fx.add(this.nodes[i][0] + (Math.random() - .5) * 3, w.position.y + this.nodes[i][1] + Math.random() * 2, this.nodes[i][2] + 1, { kind: 1, c: '#ffe28a', s0: .4, l: 1.3, vy: 1, k: 1.7 }); });
     if (Math.random() < dt * 9) this.fx.add((Math.random() - .5) * 50, -4 + Math.random() * 18, -4 + Math.random() * 14, { kind: Math.random() < .3 ? 1 : 0, c: '#fff0c0', s0: .22, l: 4, vx: 2.2, wob: .6, fade: 1 });
     const asp = Math.max(1, 1.5 / this.cam.aspect), T = mode === 'title' ? [-3 + S(t * .12) * 3, 3.4, 37 * asp, -1.5, 5.9] : act === 1 ? [N[0] * .6, 9, 29 * asp, N[0] * .6, 1.6] : act === 3 ? [N[0] * .62, 8.6, 29 * asp, N[0] * .62, 2.6] : act === 2 ? [N[0] * .7, 8.4, 25 * asp, N[0] * .7, 2.2] : [N[0] * .7, 10, 27 * asp, N[0] * .7, .9];
