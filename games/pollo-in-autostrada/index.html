@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Pollo in autostrada</title>
+<meta name="claude:search" content="Gioco 3D low-poly nel browser: un pollo attraversa un'autostrada di auto, camion, trattori e ambulanze per raggiungere un chiosco di mais a 500 metri. Ogni 10 secondi cambia una regola assurda. Arcade in stile attraversa-la-strada, con tastiera o touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<canvas id="game" aria-label="Pollo in autostrada, gioco 3D"></canvas>
+
+<div id="hud" hidden>
+  <section class="sign" id="dist-box">
+    <div class="row"><b id="dist">0 m</b><span id="left">al mais: 500 m</span></div>
+    <div class="bar"><i id="dist-bar"></i></div>
+  </section>
+  <section id="rule-box">
+    <div class="row"><b id="rule-name"></b><span id="rule-time">10</span></div>
+    <div class="bar"><i id="rule-bar"></i></div>
+  </section>
+  <section class="sign" id="stats">
+    <div class="stat"><span>Vite</span><div id="lives"><i></i><i></i><i></i></div></div>
+    <div class="stat"><span>Mais</span><b id="corn">0</b></div>
+  </section>
+  <section id="stamina"><span>Scatto</span><div class="bar"><i id="stamina-bar"></i></div></section>
+</div>
+
+<div id="announce" aria-live="polite"><small>Nuova regola</small><strong></strong><p></p></div>
+<div id="popups"></div>
+<div id="flash"></div>
+
+<div id="overlay">
+  <div class="panel">
+    <h1 id="ov-title"></h1>
+    <p id="ov-text"></p>
+    <div id="ov-stats"></div>
+    <div id="ov-keys">
+      <div><kbd>WASD</kbd> o <kbd>frecce</kbd><span>salta di corsia in corsia</span></div>
+      <div><kbd>Spazio</kbd><span>balza sul cofano delle auto con la freccia verde</span></div>
+      <div><kbd>Shift</kbd><span>scatto, finché c'è stamina</span></div>
+    </div>
+    <button id="ov-btn" type="button"></button>
+    <p id="ov-foot"></p>
+  </div>
+</div>
+
+<div id="touch" hidden>
+  <button id="t-sprint" type="button">Scatto</button>
+  <span>Scorri per muoverti, tocca per avanzare</span>
+  <button id="t-jump" type="button">Salta</button>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
