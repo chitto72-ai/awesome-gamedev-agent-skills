@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Taxi Berlino 1989</title>
+<meta name="claude:search" content="Gioco 3D nel browser: un tassista notturno nella Berlino divisa dal muro porta passeggeri assurdi a destinazione prima che scada il tempo. Si guida con WASD, freno a mano e clacson; ogni passeggero impone un modo diverso di guidare. Città low-poly sotto la pioggia, insegne al neon, checkpoint, minimappa. Simile a Crazy Taxi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='7' width='32' height='18' rx='3' fill='%23ffc531'/%3E%3Cpath d='M4 12h9v2.5h-3V21H7v-6.500H4z M18 12h3l5 9h-3l-3.500-6z' fill='%2315110a'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="cash" class="panel">
+    <div><span>Cassa</span><b id="money">0 DM</b></div>
+    <div><span>Consegne</span><b id="done">0/6</b></div>
+    <div><span>Serie</span><b id="streak">×1</b></div>
+  </div>
+  <div id="meter" class="panel"><div id="clock"></div><span id="clockLabel">secondi</span></div>
+  <div id="order" class="panel"><span id="orderKind">Prendi</span><b id="orderName"></b><i id="orderDist"></i></div>
+  <div id="toasts"></div>
+  <div id="fare" class="panel" hidden>
+    <canvas id="face" width="240" height="240"></canvas>
+    <div class="info">
+      <span id="pName"></span>
+      <b id="pRule"></b>
+      <div class="bar"><div id="cond"></div><em id="condLabel"></em></div>
+      <div class="tipline"><span>Mancia</span><b id="tip">0 DM</b><i id="state"></i></div>
+    </div>
+    <p id="say"></p>
+  </div>
+  <div id="nav" class="panel">
+    <canvas id="map" width="400" height="400"></canvas>
+    <canvas id="speed" width="400" height="112"></canvas>
+  </div>
+  <div id="hint"></div>
+</div>
+
+<div id="touch" hidden>
+  <div><button data-k="KeyA" aria-label="Sinistra">◀</button><button data-k="KeyD" aria-label="Destra">▶</button></div>
+  <div><button data-k="KeyH">Clacson</button><button data-k="KeyW" class="gas">Gas</button><button data-k="Space">Freno<br>a mano</button><button data-k="KeyS">Freno</button></div>
+</div>
+
+<div id="screen">
+  <div id="card">
+    <h1 id="title">Taxi Berlino 1989</h1>
+    <p id="lead"></p>
+    <dl id="stats"></dl>
+    <div id="keys">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>guida</span></div>
+      <div><kbd>Spazio</kbd><span>freno a mano</span></div>
+      <div><kbd>H</kbd><span>clacson, sposta i pedoni</span></div>
+      <div><kbd>P</kbd><span>pausa</span><kbd>R</kbd><span>ricomincia</span><kbd>M</kbd><span>audio</span></div>
+    </div>
+    <div id="buttons"><button id="go">Accendi il motore</button><button id="alt" hidden></button></div>
+    <p id="best"></p>
+  </div>
+</div>
+<noscript>Serve JavaScript per accendere il motore.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
