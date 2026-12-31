@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vulcano Snowboard</title>
+  <meta name="claude:search" content="Gioco browser 3D di snowboard sul fianco di un vulcano in eruzione. Si curva con A/D, si salta su rampe di roccia e geyser, si evitano lava e massi e si cerca di battere il proprio record. Arcade di discesa infinita, in italiano, da giocare con la tastiera." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="danger"></div>
+  <div id="flash"></div>
+
+  <div id="hud" hidden>
+    <div id="top-left">
+      <div class="label">Punti</div>
+      <div id="score">0</div>
+      <div id="best-line">Record <span id="best">0</span></div>
+    </div>
+    <div id="mult-box">
+      <div class="label">Trick</div>
+      <div id="mult">×1</div>
+      <div class="bar"><i id="mult-bar"></i></div>
+    </div>
+    <div id="top-mid">
+      <div id="dist"><span id="dist-n">0</span> m</div>
+      <div id="track"><i id="track-fill"></i><b id="track-best"></b></div>
+      <div id="goal-text"></div>
+    </div>
+    <div id="lives"></div>
+    <div id="speed-box">
+      <div id="speed">0</div>
+      <div class="label">km/h</div>
+      <div class="bar"><i id="speed-bar"></i></div>
+    </div>
+    <div id="hint"></div>
+    <div id="popups"></div>
+  </div>
+
+  <div id="panel">
+    <div id="card">
+      <h1 id="title">Vulcano Snowboard</h1>
+      <p id="subtitle"></p>
+      <div id="stats"></div>
+      <div id="keys">
+        <span><kbd>A</kbd><kbd>D</kbd> curva · in aria ruota</span>
+        <span><kbd>W</kbd> accelera · in aria frontflip</span>
+        <span><kbd>S</kbd> frena · in aria backflip</span>
+        <span><kbd>Spazio</kbd> salta</span>
+        <span><kbd>R</kbd> ricomincia</span>
+        <span><kbd>P</kbd> pausa <kbd>M</kbd> audio</span>
+      </div>
+      <button id="go" type="button"></button>
+      <button id="alt" type="button" hidden></button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
